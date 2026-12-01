@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F4C5C" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+    <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0.05" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded badge with ~10% outer margin -->
+  <rect x="26" y="26" width="204" height="204" rx="44" fill="url(#bgGrad)" />
+  <!-- Radar rings -->
+  <circle cx="128" cy="128" r="72" fill="none" stroke="#99F6E4" stroke-opacity="0.35" stroke-width="4" />
+  <circle cx="128" cy="128" r="46" fill="none" stroke="#99F6E4" stroke-opacity="0.5" stroke-width="4" />
+  <circle cx="128" cy="128" r="20" fill="none" stroke="#CCFBF1" stroke-opacity="0.7" stroke-width="4" />
+  <!-- Crosshair -->
+  <line x1="128" y1="52" x2="128" y2="204" stroke="#99F6E4" stroke-opacity="0.28" stroke-width="3" />
+  <line x1="52" y1="128" x2="204" y2="128" stroke="#99F6E4" stroke-opacity="0.28" stroke-width="3" />
+  <!-- Radar sweep sector -->
+  <path d="M128 128 L128 56 A72 72 0 0 1 190 92 Z" fill="url(#sweepGrad)" />
+  <line x1="128" y1="128" x2="190" y2="92" stroke="#5EEAD4" stroke-width="5" stroke-linecap="round" />
+  <!-- Verified job ping dots -->
+  <circle cx="164" cy="90" r="10" fill="#FDE68A" stroke="#FFFFFF" stroke-width="3" />
+  <circle cx="96" cy="158" r="7" fill="#5EEAD4" stroke="#FFFFFF" stroke-width="2.5" />
+  <circle cx="128" cy="128" r="8" fill="#FFFFFF" />
+</svg>

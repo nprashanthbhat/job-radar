@@ -1,0 +1,9 @@
+{
+  "name": "job-radar",
+  "version": "1.1.0",
+  "description": "Zero-cost, verified job finder with interactive setup, hybrid public ATS + web verification, SQLite NEW-job tracking, missed-run catch-up prompts, and shareable PDF reports.",
+  "homepage": "https://github.com/nprashanthbhat/job-radar",
+  "repository": "https://github.com/nprashanthbhat/job-radar",
+  "skills": "./skills",
+  "hooks": "./.claude-plugin/hooks.json"
+}

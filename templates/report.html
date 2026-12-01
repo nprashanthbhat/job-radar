@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{DOC_TITLE}}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm 14mm;
+    @bottom-left {
+      content: "{{FOOTER_LEFT}}";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #64748B;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #64748B;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1E293B;
+    font-size: 9.2pt;
+    line-height: 1.46;
+    margin: 0;
+    padding: 0;
+    background: #FFFFFF;
+  }
+
+  a {
+    color: #0F4C5C;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0F4C5C 0%, #136F63 100%);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 15px 20px 14px 20px;
+    margin-bottom: 10px;
+  }
+
+  .hero-kicker {
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #99F6E4;
+    margin-bottom: 4px;
+  }
+
+  .hero h1 {
+    font-size: 18pt;
+    line-height: 1.18;
+    margin: 0 0 4px 0;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .hero-sub {
+    font-size: 9pt;
+    color: #E2F8F5;
+    margin: 0 0 10px 0;
+  }
+
+  .meta-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .meta-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 7.7pt;
+    color: #FFFFFF;
+  }
+
+  .meta-pill strong {
+    color: #CCFBF1;
+    font-weight: 600;
+  }
+
+  .alert-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 4px solid #D97706;
+    border-radius: 8px;
+    padding: 9px 13px;
+    margin-bottom: 11px;
+    break-inside: avoid;
+  }
+
+  .alert-title {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #92400E;
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .alert-list {
+    margin: 0;
+    padding-left: 16px;
+    color: #78350F;
+    font-size: 8.3pt;
+    line-height: 1.4;
+  }
+
+  .alert-list li {
+    margin-bottom: 2px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #0F4C5C;
+    padding-bottom: 4px;
+    margin: 12px 0 8px 0;
+    break-after: avoid;
+  }
+
+  .section-header h2 {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #0F4C5C;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+
+  .section-badge {
+    font-size: 7.4pt;
+    font-weight: 600;
+    background: #CCFBF1;
+    color: #115E59;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .section-badge.amber {
+    background: #FEF3C7;
+    color: #92400E;
+  }
+
+  .section-intro {
+    font-size: 8.4pt;
+    color: #475569;
+    margin: -3px 0 9px 0;
+    break-after: avoid;
+  }
+
+  table.summary {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.8pt;
+    line-height: 1.32;
+    margin-bottom: 6px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  table.summary thead th {
+    background: #F1F5F9;
+    color: #0F4C5C;
+    font-weight: 700;
+    text-align: left;
+    padding: 5px 6px;
+    border-bottom: 1.5px solid #CBD5E1;
+  }
+
+  table.summary tbody td {
+    padding: 4.5px 6px;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: top;
+  }
+
+  table.summary tbody tr:nth-child(even) {
+    background: #F8FAFC;
+  }
+
+  .tier-tag {
+    display: inline-block;
+    font-size: 6.7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+    margin-right: 3px;
+  }
+
+  .tier-1 {
+    background: #DCFCE7;
+    color: #166534;
+  }
+
+  .tier-2 {
+    background: #FEF3C7;
+    color: #92400E;
+  }
+
+  .tag-new {
+    background: #DBEAFE;
+    color: #1D4ED8;
+  }
+
+  .urgent-text {
+    color: #B91C1C;
+    font-weight: 700;
+  }
+
+  .apply-mini {
+    color: #0F4C5C;
+    font-weight: 600;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+
+  .job-card {
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #0D9488;
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin-bottom: 10px;
+    background: #FFFFFF;
+    break-inside: avoid;
+  }
+
+  .job-card.caveat-card {
+    border-left-color: #D97706;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .card-title-block {
+    flex: 1;
+  }
+
+  .company-line {
+    font-size: 8.2pt;
+    font-weight: 700;
+    color: #0D9488;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 2px;
+  }
+
+  .caveat-card .company-line {
+    color: #B45309;
+  }
+
+  .role-title {
+    font-size: 10.6pt;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .req-id {
+    display: inline-block;
+    white-space: nowrap;
+    font-size: 7.4pt;
+    font-weight: 600;
+    color: #475569;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  .card-badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .pill {
+    font-size: 7.4pt;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pill-loc {
+    background: #F0FDFA;
+    color: #0F766E;
+    border: 1px solid #99F6E4;
+  }
+
+  .pill-date {
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+  }
+
+  .pill-urgent {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+  }
+
+  .elig-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 6px 9px;
+    margin: 6px 0 7px 0;
+    font-size: 8.4pt;
+  }
+
+  .elig-box strong {
+    color: #0F4C5C;
+  }
+
+  .caveat-strip {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 6px;
+    padding: 5.5px 9px;
+    margin: 6px 0 7px 0;
+    font-size: 8.3pt;
+    color: #78350F;
+  }
+
+  .caveat-strip strong {
+    color: #92400E;
+  }
+
+  .scope-list {
+    margin: 4px 0 8px 0;
+    padding-left: 16px;
+    font-size: 8.5pt;
+    color: #334155;
+  }
+
+  .scope-list li {
+    margin-bottom: 2.5px;
+  }
+
+  .apply-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px dashed #CBD5E1;
+    padding-top: 7px;
+    font-size: 8.2pt;
+  }
+
+  .apply-btn {
+    display: inline-block;
+    background: #0F4C5C;
+    color: #FFFFFF !important;
+    font-weight: 600;
+    font-size: 8pt;
+    padding: 4px 11px;
+    border-radius: 5px;
+    text-decoration: none !important;
+  }
+
+  .apply-meta {
+    color: #475569;
+    font-size: 7.5pt;
+    word-break: break-all;
+  }
+
+  .info-panel {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    break-inside: avoid;
+  }
+
+  .info-panel h3 {
+    font-size: 9.5pt;
+    color: #0F4C5C;
+    margin: 0 0 6px 0;
+  }
+
+  .info-panel p, .info-panel li {
+    font-size: 8.3pt;
+    color: #334155;
+    margin: 0 0 4px 0;
+  }
+
+  .info-panel ul {
+    margin: 4px 0 0 0;
+    padding-left: 16px;
+  }
+
+  .disclaimer {
+    font-size: 7.8pt;
+    color: #64748B;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 8px;
+    margin-top: 10px;
+    break-inside: avoid;
+  }
+
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-kicker">{{HERO_KICKER}}</div>
+  <h1>{{HERO_TITLE}}</h1>
+  <div class="hero-sub">{{HERO_SUBTITLE}}</div>
+  <div class="meta-grid">
+    {{META_PILLS}}
+  </div>
+</div>
+
+{{URGENT_SECTION}}
+
+<div class="section-header">
+  <h2>At-a-Glance Summary</h2>
+  <span class="section-badge">{{SUMMARY_BADGE}}</span>
+</div>
+
+<table class="summary">
+  <thead>
+    <tr>
+      <th style="width: 5%;">#</th>
+      <th style="width: 23%;">Company</th>
+      <th style="width: 26%;">Role</th>
+      <th style="width: 17%;">Location</th>
+      <th style="width: 17%;">Posted / Deadline</th>
+      <th style="width: 12%;">Apply</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{SUMMARY_ROWS}}
+  </tbody>
+</table>
+
+{{DIRECT_SECTION}}
+
+{{CAVEAT_SECTION}}
+
+{{AUDIT_SECTION}}
+
+<div class="disclaimer">
+  <strong>Verification Note:</strong> Every listing in this report was checked on <strong>{{VERIFIED_DATE}}</strong> and filtered to postings published or updated within the configured freshness window. Roles can close early once hiring targets are met—always verify live status on the official link above and never pay fees to third-party recruiters.
+</div>
+
+</body>
+</html>

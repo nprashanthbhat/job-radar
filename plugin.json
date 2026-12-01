@@ -1,0 +1,14 @@
+{
+  "name": "job-radar",
+  "displayName": "Job Radar",
+  "version": "1.1.0",
+  "description": "Model-agnostic, zero-cost verified job finder for Antigravity, Claude Code, Codex, and Cursor. Includes a built-in local Web Dashboard (no pip install) plus chat setup for industry, skills, experience, listing age, keywords, locations, and schedule, hybrid ATS + browser verification, missed-run catch-up prompts, and shareable PDFs.",
+  "logo": "assets/logo.svg",
+  "homepage": "https://github.com/nprashanthbhat/job-radar",
+  "repository": "https://github.com/nprashanthbhat/job-radar",
+  "suggestedPrompts": [
+    "Set up my automated Job Radar profile and schedule",
+    "Open the Job Radar visual Web Dashboard",
+    "Run my Job Radar scan now and generate a fresh PDF"
+  ]
+}

@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Job Radar — Setup &amp; Verified Job Dashboard</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #d8e1e8;
+    --border-soft: #e6edf2;
+    --text: #0f172a;
+    --muted: #526375;
+    --primary: #0f5257;
+    --primary-hover: #0b3f43;
+    --accent: #0d9488;
+    --primary-soft: #e6f7f5;
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --danger: #b91c1c;
+    --danger-soft: #fee2e2;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 18px 48px;
+  }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, #0f4c5c 0%, #136f63 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #5eead4;
+    box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.25);
+    display: inline-block;
+  }
+
+  .brand p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #d7f3ef;
+  }
+
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .top-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  /* Missed run banner */
+  .overdue-banner {
+    display: none;
+    background: var(--warn-soft);
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    color: #78350f;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .overdue-banner.visible { display: flex; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn:hover { color: var(--text); background: var(--surface-alt); }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards & Grid */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .card-header h2 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .card-header p {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 780px) {
+    .grid-2, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Quick starter bar */
+  .starter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-soft);
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+
+  .starter-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-right: 4px;
+  }
+
+  /* Form controls */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  input[type="text"], input[type="time"], input[type="url"], select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--text);
+    background: #fff;
+    font-family: inherit;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+  }
+
+  /* Chips */
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .chip:hover { border-color: var(--accent); }
+  .chip.selected {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  /* Tag editor */
+  .tag-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    background: #fff;
+    min-height: 40px;
+  }
+
+  .tag-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #99f6e4;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tag-item.exclude {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: #fca5a5;
+  }
+
+  .tag-remove {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .tag-input {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px !important;
+    flex: 1;
+    min-width: 120px;
+    font-size: 13px !important;
+  }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: opacity 0.15s ease, background 0.15s ease;
+  }
+
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover:not(:disabled) { background: #eef2f6; }
+  .btn-small { padding: 5px 11px; font-size: 12px; }
+
+  /* KPIs */
+  .kpi {
+    background: var(--surface-alt);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 22px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+
+  /* Job list */
+  .job-row {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .job-row.lead-row { border-left-color: #d97706; }
+
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .job-company { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
+  .lead-row .job-company { color: var(--warn); }
+  .job-title { font-size: 15px; font-weight: 700; margin: 2px 0; }
+  .job-meta { font-size: 12px; color: var(--muted); }
+  .job-desc { font-size: 12.5px; color: #334155; margin: 8px 0; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-ok { background: var(--success-soft); color: var(--success); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-info { background: var(--primary-soft); color: var(--primary); }
+
+  /* Code block */
+  pre.codebox {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    overflow-x: auto;
+    line-height: 1.5;
+    margin: 8px 0 0;
+  }
+
+  /* Custom company row */
+  .custom-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+
+  /* Reports table */
+  table.reports-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.reports-table th, table.reports-table td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  table.reports-table th { color: var(--muted); font-size: 12px; font-weight: 700; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+  .slider-val {
+    min-width: 72px;
+    text-align: right;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13px;
+  }
+
+  .info-callout {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 12.5px;
+    color: #134e4a;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <h1><span class="brand-dot"></span> Job Radar</h1>
+      <p>Find fresh, verified job openings and save them as a clean, shareable PDF.</p>
+    </div>
+    <div class="status-pills">
+      <span class="top-pill" id="pillProfile">Profile: Loading...</span>
+      <span class="top-pill" id="pillPdf">PDF Export: Checking...</span>
+      <span class="top-pill" id="pillSeen">Seen Jobs: 0</span>
+    </div>
+  </header>
+
+  <!-- MISSED RUN BANNER -->
+  <div id="overdueBanner" class="overdue-banner">
+    <div>
+      <strong>Missed Job Check:</strong> <span id="overdueText"></span>
+    </div>
+    <button class="btn btn-primary btn-small" onclick="switchTab('scan'); runFastScan();">Check Jobs Now</button>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="setup" onclick="switchTab('setup')">1. Job Preferences</button>
+    <button class="tab-btn" data-tab="scan" onclick="switchTab('scan')">2. Find Jobs</button>
+    <button class="tab-btn" data-tab="schedule" onclick="switchTab('schedule')">3. Schedule</button>
+    <button class="tab-btn" data-tab="reports" onclick="switchTab('reports')">4. Saved PDFs (<span id="reportsCount">0</span>)</button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- TAB 1: JOB PREFERENCES                                    -->
+  <!-- ========================================================= -->
+  <section id="panel-setup" class="tab-panel active">
+
+    <div class="starter-bar">
+      <span class="starter-label">Quick Start:</span>
+      <button class="btn btn-secondary btn-small" onclick="applyStarter('biotech_fresher')">Biotech Fresher (India)</button>
+      <button class="btn btn-secondary btn-small" onclick="applyStarter('pharma_fresher')">Pharma / Clinical (India)</button>
+      <button class="btn btn-secondary btn-small" onclick="applyStarter('software_fresher')">Software Fresher</button>
+      <button class="btn btn-secondary btn-small" onclick="applyStarter('core_fresher')">Core Engineering</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>What Kind of Jobs Are You Looking For?</h2>
+          <p>Choose your field and experience level. All settings stay private on your computer.</p>
+        </div>
+        <button class="btn btn-primary" onclick="saveAllSettings()">Save Settings</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="profileName">Report Title</label>
+          <input id="profileName" type="text" placeholder="e.g. Biotech Fresher Jobs — India" />
+        </div>
+        <div class="field">
+          <label for="sector">Industry</label>
+          <select id="sector" onchange="onSectorChange()"></select>
+          <div id="sectorInfo" class="hint"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="degree">Education / Degree</label>
+          <input id="degree" type="text" placeholder="e.g. B.Tech / B.E. Biotechnology" />
+        </div>
+        <div class="field">
+          <label>Experience Level</label>
+          <div class="chip-group" id="expChips">
+            <button type="button" class="chip" data-val="fresher" onclick="selectExp('fresher')">Fresher (0–1 yr)</button>
+            <button type="button" class="chip" data-val="early" onclick="selectExp('early')">1–3 years</button>
+            <button type="button" class="chip" data-val="mid" onclick="selectExp('mid')">3–5 years</button>
+            <button type="button" class="chip" data-val="any" onclick="selectExp('any')">Any</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>How Recent Should Jobs Be?</label>
+          <div class="slider-row">
+            <input id="maxAge" type="range" min="3" max="30" value="30" oninput="updateMaxAgeLabel()" />
+            <span id="maxAgeLabel" class="slider-val">Last 30 days</span>
+          </div>
+          <div class="chip-group" style="margin-top:6px;">
+            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(7)">Last 7 days</button>
+            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(14)">Last 14 days</button>
+            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(30)">Last 30 days</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="outputDir">Folder to Save PDF Reports</label>
+          <input id="outputDir" type="text" placeholder="/Users/you/Documents/JobRadar" />
+          <div class="hint">Each PDF is saved here with today's date (e.g. <code>Job_Openings_2026-12-01.pdf</code>).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Skills, Keywords &amp; Locations</h2>
+          <p>Type a word and press <strong>Enter</strong> to add it.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Skills &amp; Keywords to Match</label>
+          <div class="tag-box" id="includeBox" onclick="document.getElementById('includeInput').focus()">
+            <input id="includeInput" class="tag-input" type="text" placeholder="Type skill & press Enter..." onkeydown="handleTagKey(event, 'include')" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Words to Avoid</label>
+          <div class="tag-box" id="excludeBox" onclick="document.getElementById('excludeInput').focus()">
+            <input id="excludeInput" class="tag-input" type="text" placeholder="e.g. medical coding, sales..." onkeydown="handleTagKey(event, 'exclude')" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Preferred Locations</label>
+        <div class="chip-group" id="locationChips" style="margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px; max-width:380px;">
+          <input id="customLocInput" type="text" placeholder="Add another city or country (e.g. Singapore, UK)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomLocation();}" />
+          <button type="button" class="btn btn-secondary" onclick="addCustomLocation()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Specific Companies to Watch (Optional)</h2>
+          <p>Add any extra company career page you want checked.</p>
+        </div>
+      </div>
+      <div id="customTargetsList"></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <input id="customCompName" type="text" placeholder="Company Name (e.g. Biocon Biologics)" />
+        <div style="display:flex; gap:8px;">
+          <input id="customCompUrl" type="url" placeholder="Careers Page Link (https://...)" />
+          <button type="button" class="btn btn-secondary" onclick="addCustomTarget()">Add</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-secondary" onclick="switchTab('schedule')">Next: Schedule &rarr;</button>
+        <button class="btn btn-primary" onclick="saveAllSettings()">Save Settings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: FIND JOBS & SAVE PDF                               -->
+  <!-- ========================================================= -->
+  <section id="panel-scan" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Search Open Jobs &amp; Save PDF</h2>
+          <p>Checks live company job boards and lets you save matching openings as a clean, clickable PDF.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnRunScan" class="btn btn-primary" onclick="runFastScan()">Search Jobs Now</button>
+          <button id="btnExportPdf" class="btn btn-secondary" onclick="exportCurrentPdf()" disabled>Save as PDF</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="kpi"><div class="kpi-label">Matching Jobs</div><div class="kpi-val" id="kpiAts">0</div></div>
+        <div class="kpi"><div class="kpi-label">Extra Leads</div><div class="kpi-val" id="kpiLeads">0</div></div>
+        <div class="kpi"><div class="kpi-label">Checked (No Openings)</div><div class="kpi-val" id="kpiZero">0</div></div>
+        <div class="kpi"><div class="kpi-label">More Company Sites</div><div class="kpi-val" id="kpiBrowser">0</div></div>
+      </div>
+
+      <div id="scanProgress" style="display:none; padding:12px; background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:8px; margin-bottom:12px; font-size:13px;">
+        Checking company job boards now... this usually takes 15–30 seconds.
+      </div>
+
+      <div id="pdfResultBox" style="display:none; padding:12px 15px; background:var(--success-soft); border:1px solid #86efac; border-radius:8px; margin-bottom:12px; font-size:13px; color:#14532d; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="pdfResultText"></span>
+        <a id="pdfOpenLink" href="#" target="_blank" class="btn btn-primary btn-small">Open PDF &rarr;</a>
+      </div>
+
+      <div class="field" style="max-width:420px; margin-bottom:12px;">
+        <input id="resultFilter" type="text" placeholder="Filter results by company, role, or city..." oninput="renderScanResults()" />
+      </div>
+
+      <div id="scanResultsContainer">
+        <p style="color:var(--muted); font-size:13px;">Click <strong>Search Jobs Now</strong> to check live company job boards using your saved preferences.</p>
+      </div>
+
+      <div class="info-callout">
+        <strong>Want to check even more company websites (like Thermo Fisher, Danaher, Reliance, Syngene, Biocon)?</strong><br/>
+        Copy and paste this message into your assistant (Antigravity, Claude, Codex, or Cursor):
+        <div style="display:flex; gap:8px; align-items:center; margin-top:6px; flex-wrap:wrap;">
+          <code style="background:#fff; padding:4px 8px; border-radius:6px; border:1px solid #99f6e4;">Run my Job Radar scan now and generate a fresh PDF</code>
+          <button class="btn btn-secondary btn-small" onclick="copyText('Run my Job Radar scan now and generate a fresh PDF')">Copy Message</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 3: SCHEDULE                                           -->
+  <!-- ========================================================= -->
+  <section id="panel-schedule" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Automatic Schedule</h2>
+          <p>Choose how often to check for new jobs. If your computer was turned off, you'll be asked once next time you open your assistant.</p>
+        </div>
+        <button class="btn btn-primary" onclick="saveAllSettings()">Save Schedule</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="field">
+            <label for="schedCadence">How Often</label>
+            <select id="schedCadence" onchange="refreshScheduleSnippets()">
+              <option value="weekly">Weekly</option>
+              <option value="biweekly">Twice a Week</option>
+              <option value="daily">Every Day</option>
+              <option value="disabled">Manual Only (No Automatic Schedule)</option>
+            </select>
+          </div>
+          <div class="field" id="daysField">
+            <label>Days of the Week</label>
+            <div class="chip-group" id="dayChips"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="schedTime">Time</label>
+              <input id="schedTime" type="time" value="09:00" onchange="refreshScheduleSnippets()" />
+            </div>
+            <div class="field">
+              <label for="schedTz">Time Zone</label>
+              <input id="schedTz" type="text" placeholder="Asia/Kolkata" onchange="refreshScheduleSnippets()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--surface-alt); box-shadow:none; margin-bottom:0;">
+          <h3 style="margin:0 0 10px; font-size:14px;">Schedule Summary</h3>
+          <div style="font-size:13px; display:grid; gap:8px;">
+            <div><strong>Status:</strong> <span id="stEnabled" class="badge badge-info">—</span></div>
+            <div><strong>Last Checked:</strong> <span id="stLastRun">Not run yet</span></div>
+            <div><strong>Next Check:</strong> <span id="stNextDue">Not scheduled</span></div>
+            <div><strong>If Computer Was Off:</strong> <span class="badge badge-ok">Ask once next time</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Turn On Automatic Runs</h2>
+          <p>Save your schedule above, then pick how you want it to run automatically.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 style="margin:0 0 6px; font-size:14px;">Using Antigravity (Easiest)</h3>
+          <p style="font-size:12.5px; color:var(--muted); margin:0 0 8px;">Paste this message into Antigravity chat to turn on automatic runs:</p>
+          <pre id="agySnippet" class="codebox"></pre>
+          <button class="btn btn-secondary btn-small" style="margin-top:8px;" onclick="copyText(document.getElementById('agySnippet').textContent)">Copy Message</button>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <h3 style="margin:0; font-size:14px;">Using Your Computer's Built-In Scheduler</h3>
+            <select id="osAgentMode" style="width:auto; padding:4px 8px; font-size:12px;" onchange="refreshOsSchedule()">
+              <option value="standalone">Direct (No AI App Needed)</option>
+              <option value="claude">Claude Code</option>
+              <option value="codex">OpenAI Codex</option>
+            </select>
+          </div>
+          <pre id="osSnippet" class="codebox">Loading schedule...</pre>
+          <button class="btn btn-secondary btn-small" style="margin-top:8px;" onclick="copyText(document.getElementById('osSnippet').textContent)">Copy Setup</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 4: SAVED PDFS                                         -->
+  <!-- ========================================================= -->
+  <section id="panel-reports" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Your Saved Job Reports</h2>
+          <p>Saved in <code id="reportsDirLabel">~/Documents/JobRadar</code> — click any file to view or share it.</p>
+        </div>
+        <button class="btn btn-secondary btn-small" onclick="loadBootstrap()">Refresh</button>
+      </div>
+      <div id="reportsList">Loading...</div>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DEFAULT_LOCS = ["India", "Bengaluru", "Hyderabad", "Mumbai", "Navi Mumbai", "Pune", "Delhi NCR", "Chennai", "Remote"];
+const WEEKDAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+
+let BOOT = null;
+let stateExp = "fresher";
+let includeTags = [];
+let excludeTags = [];
+let selectedLocs = new Set(["India"]);
+let customTargets = [];
+let selectedDays = new Set(["MON"]);
+let lastScanData = null;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard!")).catch(() => showToast("Copy failed — select and copy manually."));
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+  if (name === "schedule") refreshOsSchedule();
+}
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function api(path, method = "GET", body = null) {
+  const opts = { method, headers: {} };
+  if (body !== null) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function renderTagBox(type) {
+  const tags = type === "include" ? includeTags : excludeTags;
+  const box = document.getElementById(type === "include" ? "includeBox" : "excludeBox");
+  const inputId = type === "include" ? "includeInput" : "excludeInput";
+  const placeholder = type === "include" ? "Type skill & press Enter..." : "e.g. medical coding, sales...";
+  const cls = type === "exclude" ? "tag-item exclude" : "tag-item";
+
+  box.innerHTML = tags.map((t, i) => `
+    <span class="${cls}">${escHtml(t)} <button type="button" class="tag-remove" onclick="removeTag('${type}', ${i})">&times;</button></span>
+  `).join("") + `<input id="${inputId}" class="tag-input" type="text" placeholder="${placeholder}" onkeydown="handleTagKey(event, '${type}')" />`;
+}
+
+function handleTagKey(e, type) {
+  if (e.key === "Enter" || e.key === ",") {
+    e.preventDefault();
+    const val = e.target.value.replace(/,/g, "").trim();
+    if (val) {
+      const arr = type === "include" ? includeTags : excludeTags;
+      if (!arr.includes(val)) arr.push(val);
+      renderTagBox(type);
+      document.getElementById(type === "include" ? "includeInput" : "excludeInput").focus();
+    }
+  } else if (e.key === "Backspace" && !e.target.value) {
+    const arr = type === "include" ? includeTags : excludeTags;
+    if (arr.length) {
+      arr.pop();
+      renderTagBox(type);
+      document.getElementById(type === "include" ? "includeInput" : "excludeInput").focus();
+    }
+  }
+}
+
+function removeTag(type, idx) {
+  const arr = type === "include" ? includeTags : excludeTags;
+  arr.splice(idx, 1);
+  renderTagBox(type);
+}
+
+function renderLocations() {
+  const all = Array.from(new Set([...DEFAULT_LOCS, ...Array.from(selectedLocs)]));
+  document.getElementById("locationChips").innerHTML = all.map(loc => `
+    <button type="button" class="chip ${selectedLocs.has(loc) ? "selected" : ""}" onclick="toggleLoc('${escHtml(loc)}')">${escHtml(loc)}</button>
+  `).join("");
+}
+
+function toggleLoc(loc) {
+  if (selectedLocs.has(loc)) selectedLocs.delete(loc);
+  else selectedLocs.add(loc);
+  renderLocations();
+}
+
+function addCustomLocation() {
+  const inp = document.getElementById("customLocInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  selectedLocs.add(val);
+  inp.value = "";
+  renderLocations();
+}
+
+function selectExp(val) {
+  stateExp = val;
+  document.querySelectorAll("#expChips .chip").forEach(c => c.classList.toggle("selected", c.dataset.val === val));
+}
+
+function updateMaxAgeLabel() {
+  const v = document.getElementById("maxAge").value;
+  document.getElementById("maxAgeLabel").textContent = `Last ${v} days`;
+}
+
+function setMaxAge(days) {
+  document.getElementById("maxAge").value = days;
+  updateMaxAgeLabel();
+}
+
+function renderCustomTargets() {
+  const el = document.getElementById("customTargetsList");
+  if (!customTargets.length) {
+    el.innerHTML = `<div class="hint">No custom companies added yet (using sector preset portals).</div>`;
+    return;
+  }
+  el.innerHTML = customTargets.map((t, i) => `
+    <div class="custom-item">
+      <div><strong>${escHtml(t.company)}</strong> — <a href="${escHtml(t.url)}" target="_blank">${escHtml(t.url)}</a></div>
+      <button type="button" class="btn btn-secondary btn-small" onclick="removeCustomTarget(${i})">Remove</button>
+    </div>
+  `).join("");
+}
+
+function addCustomTarget() {
+  const name = document.getElementById("customCompName").value.trim();
+  const url = document.getElementById("customCompUrl").value.trim();
+  if (!name || !url) { showToast("Enter both a company name and URL."); return; }
+  customTargets.push({ company: name, url, notes: "User-added via Dashboard" });
+  document.getElementById("customCompName").value = "";
+  document.getElementById("customCompUrl").value = "";
+  renderCustomTargets();
+}
+
+function removeCustomTarget(i) {
+  customTargets.splice(i, 1);
+  renderCustomTargets();
+}
+
+function renderDays() {
+  document.getElementById("dayChips").innerHTML = WEEKDAYS.map(d => `
+    <button type="button" class="chip ${selectedDays.has(d) ? "selected" : ""}" onclick="toggleDay('${d}')">${d}</button>
+  `).join("");
+}
+
+function toggleDay(d) {
+  if (selectedDays.has(d)) {
+    if (selectedDays.size > 1) selectedDays.delete(d);
+  } else {
+    selectedDays.add(d);
+  }
+  renderDays();
+  refreshScheduleSnippets();
+}
+
+function onSectorChange() {
+  const key = document.getElementById("sector").value;
+  const sec = (BOOT?.presets?.sectors || {})[key];
+  if (!sec) return;
+  const atsN = (sec.ats_sources || []).length;
+  const brN = (sec.browser_targets || []).length;
+  document.getElementById("sectorInfo").textContent = `Checks ${atsN} company job boards directly + ${brN} company career websites.`;
+}
+
+function applyStarter(kind) {
+  const presets = {
+    biotech_fresher: {
+      name: "Biotech Engineer Fresher — India",
+      sector: "biotech_life_sciences",
+      degree: "B.Tech / B.E. Biotechnology",
+      exp: "fresher",
+      age: 30,
+      locs: ["India"],
+      inc: ["biotechnology", "bioprocess", "bioinformatics", "molecular biology", "microbiology", "biologics"],
+      exc: ["medical coding", "sales"]
+    },
+    pharma_fresher: {
+      name: "Pharma & Clinical Fresher — India",
+      sector: "pharma_clinical",
+      degree: "B.Pharm / M.Pharm / B.Tech Biotech",
+      exp: "fresher",
+      age: 30,
+      locs: ["India"],
+      inc: ["clinical", "pharmacovigilance", "regulatory", "quality assurance", "quality control", "analytical"],
+      exc: ["medical representative", "field sales"]
+    },
+    software_fresher: {
+      name: "Software & AI Engineer Fresher",
+      sector: "software_ai",
+      degree: "B.Tech / B.E. Computer Science",
+      exp: "fresher",
+      age: 14,
+      locs: ["India", "Bengaluru", "Hyderabad", "Remote"],
+      inc: ["software engineer", "backend", "python", "full stack", "machine learning", "ai"],
+      exc: ["principal", "staff", "director"]
+    },
+    core_fresher: {
+      name: "Core Engineering Graduate Trainee",
+      sector: "core_engineering",
+      degree: "B.Tech / B.E. Engineering",
+      exp: "fresher",
+      age: 30,
+      locs: ["India"],
+      inc: ["graduate engineer trainee", "process engineer", "validation", "automation", "mechanical", "electrical"],
+      exc: ["sales", "telecaller"]
+    }
+  };
+  const p = presets[kind];
+  if (!p) return;
+  document.getElementById("profileName").value = p.name;
+  document.getElementById("sector").value = p.sector;
+  document.getElementById("degree").value = p.degree;
+  selectExp(p.exp);
+  setMaxAge(p.age);
+  selectedLocs = new Set(p.locs);
+  includeTags = [...p.inc];
+  excludeTags = [...p.exc];
+  renderLocations();
+  renderTagBox("include");
+  renderTagBox("exclude");
+  onSectorChange();
+  showToast(`Loaded "${p.name}" preset — click Save Profile to apply.`);
+}
+
+function collectPayload() {
+  // Flush any typed but un-entered tag text
+  const incIn = document.getElementById("includeInput");
+  if (incIn && incIn.value.trim()) {
+    includeTags.push(incIn.value.trim());
+    renderTagBox("include");
+  }
+  const excIn = document.getElementById("excludeInput");
+  if (excIn && excIn.value.trim()) {
+    excludeTags.push(excIn.value.trim());
+    renderTagBox("exclude");
+  }
+  return {
+    profile: {
+      profile_name: document.getElementById("profileName").value.trim() || "Job Radar Digest",
+      sector: document.getElementById("sector").value,
+      degree: document.getElementById("degree").value.trim(),
+      experience_level: stateExp,
+      max_age_days: parseInt(document.getElementById("maxAge").value, 10) || 30,
+      locations: Array.from(selectedLocs),
+      include_keywords: includeTags,
+      exclude_keywords: excludeTags,
+      output_dir: document.getElementById("outputDir").value.trim() || BOOT.system.default_output_dir,
+      custom_ats_sources: BOOT?.profile?.custom_ats_sources || [],
+      custom_browser_targets: customTargets
+    },
+    schedule: {
+      cadence: document.getElementById("schedCadence").value,
+      days: Array.from(selectedDays),
+      time: document.getElementById("schedTime").value || "09:00",
+      timezone: document.getElementById("schedTz").value.trim() || BOOT.system.timezone
+    }
+  };
+}
+
+async function saveAllSettings() {
+  try {
+    const payload = collectPayload();
+    const res = await api("/api/profile", "POST", payload);
+    showToast("Saved profile & schedule!");
+    await loadBootstrap();
+    refreshScheduleSnippets();
+    refreshOsSchedule();
+  } catch (err) {
+    showToast("Save error: " + err.message);
+  }
+}
+
+function refreshScheduleSnippets() {
+  const cad = document.getElementById("schedCadence").value;
+  document.getElementById("daysField").style.display = (cad === "weekly" || cad === "biweekly") ? "block" : "none";
+  const days = Array.from(selectedDays).join(", ");
+  const time = document.getElementById("schedTime").value || "09:00";
+  const tz = document.getElementById("schedTz").value.trim() || "Asia/Kolkata";
+  const desc = cad === "disabled"
+    ? "Manual only (no automatic schedule selected)."
+    : `Turn on my scheduled Job Radar updates using my saved settings: run ${cad} (${cad === "daily" ? "every day" : days}) at ${time} (${tz}).`;
+  document.getElementById("agySnippet").textContent = desc;
+}
+
+async function refreshOsSchedule() {
+  const cad = document.getElementById("schedCadence").value;
+  const el = document.getElementById("osSnippet");
+  if (cad === "disabled") {
+    el.textContent = "# Schedule is currently set to On-Demand Only.";
+    return;
+  }
+  try {
+    const res = await api("/api/os-schedule", "POST", {
+      cadence: cad,
+      days: Array.from(selectedDays),
+      time: document.getElementById("schedTime").value || "09:00",
+      agent: document.getElementById("osAgentMode").value
+    });
+    el.textContent = res.snippet;
+  } catch (err) {
+    el.textContent = "# Error generating OS schedule: " + err.message;
+  }
+}
+
+async function runFastScan() {
+  const btn = document.getElementById("btnRunScan");
+  const prog = document.getElementById("scanProgress");
+  btn.disabled = true;
+  btn.textContent = "Searching...";
+  prog.style.display = "block";
+  document.getElementById("pdfResultBox").style.display = "none";
+
+  try {
+    // Save latest edits first so scan uses current form values
+    await api("/api/profile", "POST", collectPayload());
+    const data = await api("/api/scan", "POST", {});
+    lastScanData = data;
+    renderScanResults();
+    showToast(`Found ${data.ats_matches.length} matching jobs and ${data.aggregator_leads.length} extra leads.`);
+  } catch (err) {
+    showToast("Search failed: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Search Jobs Now";
+    prog.style.display = "none";
+  }
+}
+
+function getFilteredScanMatches() {
+  if (!lastScanData) return { matches: [], leads: [] };
+  const q = (document.getElementById("resultFilter").value || "").trim().toLowerCase();
+  const filterFn = item => {
+    if (!q) return true;
+    const blob = `${item.company || ""} ${item.title || ""} ${item.location || ""} ${item.source || ""} ${item.description_preview || ""} ${item.excerpt || ""}`.toLowerCase();
+    return blob.includes(q);
+  };
+  return {
+    matches: (lastScanData.ats_matches || []).filter(filterFn),
+    leads: (lastScanData.aggregator_leads || []).filter(filterFn)
+  };
+}
+
+function renderScanResults() {
+  const container = document.getElementById("scanResultsContainer");
+  if (!lastScanData) return;
+
+  const { matches, leads } = getFilteredScanMatches();
+  document.getElementById("kpiAts").textContent = matches.length;
+  document.getElementById("kpiLeads").textContent = leads.length;
+  document.getElementById("kpiZero").textContent = (lastScanData.ats_audited_zero || []).length;
+  document.getElementById("kpiBrowser").textContent = (lastScanData.browser_fallback_targets || []).length;
+  document.getElementById("btnExportPdf").disabled = (matches.length === 0 && leads.length === 0);
+
+  let html = "";
+  if (matches.length) {
+    html += `<h3 style="margin:6px 0 10px; font-size:14px;">Verified Company Openings (${matches.length})</h3>`;
+    html += matches.map(j => `
+      <div class="job-row">
+        <div class="job-head">
+          <div>
+            <div class="job-company">${escHtml(j.company)}</div>
+            <div class="job-title">${escHtml(j.title)} ${j.req_id ? `<span class="badge badge-info">ID ${escHtml(j.req_id)}</span>` : ""}</div>
+            <div class="job-meta">${escHtml(j.location)} &bull; Posted: ${escHtml(j.posted_date)}</div>
+          </div>
+          <a href="${escHtml(j.apply_url)}" target="_blank" class="btn btn-primary btn-small">View &amp; Apply &rarr;</a>
+        </div>
+        ${j.description_preview ? `<div class="job-desc">${escHtml(j.description_preview.slice(0, 280))}...</div>` : ""}
+      </div>
+    `).join("");
+  }
+
+  if (leads.length) {
+    html += `<h3 style="margin:16px 0 10px; font-size:14px;">Other Job Leads (${leads.length})</h3>`;
+    html += leads.slice(0, 20).map(l => `
+      <div class="job-row lead-row">
+        <div class="job-head">
+          <div>
+            <div class="job-company">${escHtml(l.source)} <span class="badge badge-warn">Check Link</span></div>
+            <div class="job-title">${escHtml(l.title)}</div>
+            <div class="job-meta">Posted: ${escHtml(l.posted_date)}</div>
+          </div>
+          <a href="${escHtml(l.reference_url)}" target="_blank" class="btn btn-secondary btn-small">View Post &rarr;</a>
+        </div>
+        ${l.excerpt ? `<div class="job-desc">${escHtml(l.excerpt)}</div>` : ""}
+      </div>
+    `).join("");
+  }
+
+  if (!matches.length && !leads.length) {
+    html = `<p style="color:var(--muted); font-size:13px;">No openings matched this filter right now. Try widening your keywords or date range, or ask your assistant to check the other ${(lastScanData.browser_fallback_targets || []).length} company websites.</p>`;
+  }
+
+  container.innerHTML = html;
+}
+
+async function exportCurrentPdf() {
+  if (!lastScanData) return;
+  const btn = document.getElementById("btnExportPdf");
+  btn.disabled = true;
+  btn.textContent = "Generating PDF...";
+  try {
+    const { matches } = getFilteredScanMatches();
+    const res = await api("/api/export-pdf", "POST", {
+      matches,
+      zero_match_portals: lastScanData.ats_audited_zero || []
+    });
+    const box = document.getElementById("pdfResultBox");
+    box.style.display = "flex";
+    const fname = res.filename || "report";
+    document.getElementById("pdfResultText").textContent =
+      `${res.status === "pdf_created" ? "PDF saved" : "Report saved"}: ${res.saved_path} (${res.dedup?.new_count ?? 0} new)`;
+    document.getElementById("pdfOpenLink").href = `/api/reports/open?name=${encodeURIComponent(fname)}`;
+    showToast("PDF report saved!");
+    await loadBootstrap();
+  } catch (err) {
+    showToast("Could not save PDF: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save as PDF";
+  }
+}
+
+function renderReports(reports) {
+  document.getElementById("reportsCount").textContent = reports.length;
+  const container = document.getElementById("reportsList");
+  if (!reports.length) {
+    container.innerHTML = `<p style="color:var(--muted); font-size:13px;">No PDF reports generated yet in this folder. Run a scan to create your first digest!</p>`;
+    return;
+  }
+  container.innerHTML = `
+    <table class="reports-table">
+      <thead><tr><th>File Name</th><th>Modified</th><th>Size</th><th>Action</th></tr></thead>
+      <tbody>
+        ${reports.map(r => `
+          <tr>
+            <td><strong>${escHtml(r.name)}</strong></td>
+            <td>${escHtml(r.modified)}</td>
+            <td>${escHtml(r.size_human)}</td>
+            <td><a class="btn btn-primary btn-small" href="/api/reports/open?name=${encodeURIComponent(r.name)}" target="_blank">Open &rarr;</a></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+async function loadBootstrap() {
+  BOOT = await api("/api/bootstrap");
+
+  // Header status pills
+  document.getElementById("pillProfile").textContent = BOOT.profile_exists
+    ? `Saved: ${BOOT.profile.profile_name || "Ready"}`
+    : "Not Set Up Yet";
+  document.getElementById("pillPdf").textContent = BOOT.system.browser_found
+    ? "PDF Export: Ready"
+    : "PDF Export: Print via Browser";
+  document.getElementById("pillSeen").textContent = `Seen Jobs: ${BOOT.seen_count}`;
+
+  // Overdue banner
+  const due = BOOT.due_status || {};
+  const banner = document.getElementById("overdueBanner");
+  if (due.due) {
+    banner.classList.add("visible");
+    document.getElementById("overdueText").textContent =
+      `Scheduled scan was due ${due.next_due_human || due.next_due_at} (${due.overdue_hours || 0}h ago).`;
+  } else {
+    banner.classList.remove("visible");
+  }
+
+  // Populate sector dropdown
+  const sectorSel = document.getElementById("sector");
+  sectorSel.innerHTML = Object.entries(BOOT.presets.sectors || {}).map(([k, v]) =>
+    `<option value="${escHtml(k)}">${escHtml(v.label || k)}</option>`
+  ).join("");
+
+  // Populate profile fields
+  const p = BOOT.profile;
+  document.getElementById("profileName").value = p.profile_name || "";
+  sectorSel.value = p.sector || "biotech_life_sciences";
+  onSectorChange();
+  document.getElementById("degree").value = p.degree || "";
+  selectExp(p.experience_level || "fresher");
+  setMaxAge(p.max_age_days || 30);
+  document.getElementById("outputDir").value = p.output_dir || BOOT.system.default_output_dir;
+  document.getElementById("reportsDirLabel").textContent = p.output_dir || BOOT.system.default_output_dir;
+
+  includeTags = Array.isArray(p.include_keywords) ? [...p.include_keywords] : [];
+  excludeTags = Array.isArray(p.exclude_keywords) ? [...p.exclude_keywords] : [];
+  renderTagBox("include");
+  renderTagBox("exclude");
+
+  selectedLocs = new Set(Array.isArray(p.locations) && p.locations.length ? p.locations : ["India"]);
+  renderLocations();
+
+  customTargets = Array.isArray(p.custom_browser_targets) ? [...p.custom_browser_targets] : [];
+  renderCustomTargets();
+
+  // Schedule fields
+  const st = BOOT.state || {};
+  document.getElementById("schedCadence").value = st.enabled === false ? "disabled" : (st.cadence || "weekly");
+  selectedDays = new Set(Array.isArray(st.days) && st.days.length ? st.days : ["MON"]);
+  renderDays();
+  document.getElementById("schedTime").value = st.time || "09:00";
+  document.getElementById("schedTz").value = st.timezone || BOOT.system.timezone || "Asia/Kolkata";
+
+  document.getElementById("stEnabled").textContent = st.enabled ? `Active (${st.cadence || "weekly"})` : "Not Scheduled";
+  document.getElementById("stLastRun").textContent = st.last_run_at || "Never";
+  document.getElementById("stNextDue").textContent = st.next_due_at || "Not scheduled";
+  refreshScheduleSnippets();
+
+  // Reports
+  renderReports(BOOT.reports || []);
+
+  // Load cached ATS scan if available
+  if (BOOT.last_ats_scan && !lastScanData) {
+    lastScanData = BOOT.last_ats_scan;
+    renderScanResults();
+  }
+}
+
+loadBootstrap().catch(err => showToast("Failed to load dashboard: " + err.message));
+</script>
+</body>
+</html>

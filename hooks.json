@@ -1,0 +1,11 @@
+{
+  "job-radar-missed-run-check": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/session_start_hook.py --format antigravity",
+        "timeout": 10
+      }
+    ]
+  }
+}

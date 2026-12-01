@@ -1,0 +1,279 @@
+{
+  "sectors": {
+    "biotech_life_sciences": {
+      "label": "Biotech, Biopharma & Life Sciences",
+      "default_keywords": [
+        "biotechnology",
+        "bioprocess",
+        "molecular biology",
+        "bioinformatics",
+        "microbiology",
+        "life sciences",
+        "biologics",
+        "fermentation"
+      ],
+      "ats_sources": [
+        {
+          "company": "Sartorius",
+          "type": "workday",
+          "base_url": "https://sartorius.wd3.myworkdayjobs.com",
+          "tenant": "sartorius",
+          "site": "sartoriuscareers"
+        },
+        {
+          "company": "Novonesis",
+          "type": "workday",
+          "base_url": "https://novonesis.wd103.myworkdayjobs.com",
+          "tenant": "novonesis",
+          "site": "Novonesis_Careers"
+        },
+        {
+          "company": "Agilent Technologies",
+          "type": "workday",
+          "base_url": "https://agilent.wd5.myworkdayjobs.com",
+          "tenant": "agilent",
+          "site": "Agilent_Careers"
+        },
+        {
+          "company": "Qiagen",
+          "type": "workday",
+          "base_url": "https://qiagen.wd502.myworkdayjobs.com",
+          "tenant": "qiagen",
+          "site": "QIAGEN"
+        },
+        {
+          "company": "Illumina",
+          "type": "workday",
+          "base_url": "https://illumina.wd1.myworkdayjobs.com",
+          "tenant": "illumina",
+          "site": "illumina-careers"
+        },
+        {
+          "company": "ALS Global",
+          "type": "workday",
+          "base_url": "https://alsglobal.wd103.myworkdayjobs.com",
+          "tenant": "alsglobal",
+          "site": "External"
+        },
+        {
+          "company": "Eurofins",
+          "type": "smartrecruiters",
+          "company_slug": "Eurofins"
+        },
+        {
+          "company": "BioTecNika (Industry Feed)",
+          "type": "wordpress_feed",
+          "api_url": "https://www.biotecnika.org/wp-json/wp/v2/posts",
+          "notes": "Requires verifying outbound official company apply URLs before including."
+        }
+      ],
+      "browser_targets": [
+        {
+          "company": "Thermo Fisher Scientific",
+          "url": "https://jobs.thermofisher.com",
+          "notes": "Filter by country and sort by most recent; verify JSON-LD datePosted."
+        },
+        {
+          "company": "Danaher / Cytiva / Beckman Coulter Life Sciences",
+          "url": "https://jobs.danaher.com",
+          "notes": "Filter by country and operating company (Cytiva, Beckman Coulter Life Sciences, Pall)."
+        },
+        {
+          "company": "Merck KGaA (MilliporeSigma)",
+          "url": "https://careers.merckgroup.com",
+          "notes": "Filter by country and early-career / entry-level."
+        },
+        {
+          "company": "Reliance Life Sciences",
+          "url": "https://careers.rellife.com/",
+          "notes": "Check Young Professionals / Associate openings and exact posted date."
+        },
+        {
+          "company": "Syngene International",
+          "url": "https://careers.syngeneintl.com/",
+          "notes": "Check Early Professionals, Trainee, and recent Associate openings."
+        },
+        {
+          "company": "Biocon & Biocon Biologics",
+          "url": "https://career10.successfactors.com/career?company=bioconlimi",
+          "notes": "Sort by Date Posted descending."
+        },
+        {
+          "company": "Enzene Biosciences",
+          "url": "https://enzenespherenet.darwinbox.in/ms/candidatev2/main/careers/allJobs",
+          "notes": "Sort Newest First and verify Updated Date."
+        },
+        {
+          "company": "Zifo RnD Solutions",
+          "url": "https://careers.zifo.com/",
+          "notes": "Check Zifo Quotient fresher drives and open analyst roles."
+        },
+        {
+          "company": "MedGenome / Pandorum / Indian Biotech Startups",
+          "url": "https://diagnostics.medgenome.com/career/",
+          "notes": "Also check Pandorum (https://pandorum.keka.com/careers/) and 4baseCare."
+        }
+      ]
+    },
+    "pharma_clinical": {
+      "label": "Pharma, Clinical Research & Regulatory",
+      "default_keywords": [
+        "clinical",
+        "pharmacovigilance",
+        "regulatory",
+        "quality assurance",
+        "quality control",
+        "formulation",
+        "analytical"
+      ],
+      "ats_sources": [
+        {
+          "company": "Eurofins",
+          "type": "smartrecruiters",
+          "company_slug": "Eurofins"
+        },
+        {
+          "company": "ALS Global",
+          "type": "workday",
+          "base_url": "https://alsglobal.wd103.myworkdayjobs.com",
+          "tenant": "alsglobal",
+          "site": "External"
+        }
+      ],
+      "browser_targets": [
+        {
+          "company": "Novartis",
+          "url": "https://www.novartis.com/careers/career-search",
+          "notes": "Sort by newest and filter by country."
+        },
+        {
+          "company": "Roche",
+          "url": "https://careers.roche.com/global/en",
+          "notes": "Filter by country and Job Level = Entry Level / Individual Contributor."
+        },
+        {
+          "company": "Novo Nordisk",
+          "url": "https://www.novonordisk.com/careers/find-a-job.html",
+          "notes": "Filter by country and entry-level tracks."
+        },
+        {
+          "company": "Thermo Fisher Scientific (PPD Clinical)",
+          "url": "https://jobs.thermofisher.com",
+          "notes": "Filter Clinical Research & Safety roles."
+        },
+        {
+          "company": "Reliance Life Sciences",
+          "url": "https://careers.rellife.com/",
+          "notes": "Check QA/QC/Clinical/Biopharma roles."
+        }
+      ]
+    },
+    "software_ai": {
+      "label": "Software Engineering, Data & AI",
+      "default_keywords": [
+        "software engineer",
+        "backend",
+        "frontend",
+        "full stack",
+        "machine learning",
+        "data engineer",
+        "python",
+        "ai"
+      ],
+      "ats_sources": [
+        {
+          "company": "Stripe",
+          "type": "greenhouse",
+          "board_token": "stripe"
+        },
+        {
+          "company": "Databricks",
+          "type": "greenhouse",
+          "board_token": "databricks"
+        },
+        {
+          "company": "Anthropic",
+          "type": "greenhouse",
+          "board_token": "anthropic"
+        },
+        {
+          "company": "Postman",
+          "type": "greenhouse",
+          "board_token": "postman"
+        },
+        {
+          "company": "Razorpay",
+          "type": "greenhouse",
+          "board_token": "razorpaysoftwareprivatelimited"
+        }
+      ],
+      "browser_targets": [
+        {
+          "company": "Google Careers",
+          "url": "https://www.google.com/about/careers/applications/jobs/results/",
+          "notes": "Filter by location and experience level."
+        },
+        {
+          "company": "Microsoft Careers",
+          "url": "https://jobs.careers.microsoft.com/global/en/search",
+          "notes": "Filter by country and date posted."
+        },
+        {
+          "company": "Atlassian",
+          "url": "https://www.atlassian.com/company/careers/all-jobs",
+          "notes": "Filter by location and department."
+        }
+      ]
+    },
+    "core_engineering": {
+      "label": "Core Engineering, Hardware & Industrial",
+      "default_keywords": [
+        "graduate engineer trainee",
+        "mechanical",
+        "electrical",
+        "chemical",
+        "process engineer",
+        "validation",
+        "automation",
+        "embedded"
+      ],
+      "ats_sources": [
+        {
+          "company": "Bosch",
+          "type": "smartrecruiters",
+          "company_slug": "BoschGroup"
+        },
+        {
+          "company": "Sartorius",
+          "type": "workday",
+          "base_url": "https://sartorius.wd3.myworkdayjobs.com",
+          "tenant": "sartorius",
+          "site": "sartoriuscareers"
+        }
+      ],
+      "browser_targets": [
+        {
+          "company": "Siemens",
+          "url": "https://jobs.siemens.com/careers",
+          "notes": "Filter by country and Recent / Entry-level."
+        },
+        {
+          "company": "Schneider Electric",
+          "url": "https://careers.se.com/",
+          "notes": "Filter by country and Graduate / Early Career."
+        },
+        {
+          "company": "Honeywell",
+          "url": "https://careers.honeywell.com/us/en",
+          "notes": "Filter by location and University / Early Career."
+        }
+      ]
+    },
+    "custom": {
+      "label": "Custom Industry / User-Defined Companies",
+      "default_keywords": [],
+      "ats_sources": [],
+      "browser_targets": []
+    }
+  }
+}
