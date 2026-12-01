@@ -12,9 +12,9 @@ It works with **any major AI coding assistant** (no lock-in to one AI provider):
 
 ## What Does It Actually Do? (In Plain English)
 
-1. **You answer a few simple questions once** inside your AI chat (e.g., *"I'm a Biotech fresher in India looking for roles posted in the last 30 days"*).
-2. **It checks real company portals automatically** (Workday, SmartRecruiters, Greenhouse, Lever, company career pages, and verified feeds), throwing away expired links, 404 pages, and senior roles that don't match you.
-3. **It tracks what you've already seen** on your computer so every new report badges brand-new openings as **`NEW`**.
+1. **You set your preferences once** in the clean visual dashboard (or via chat) - e.g., *"Biotech fresher in India looking for roles posted in the last 30 days"*.
+2. **It checks real company career portals automatically** (Workday, Phenom, SuccessFactors, SmartRecruiters, Greenhouse, Lever, company career pages, and verified job feeds), automatically filtering out unrelated departments (like Audit, HR, or Sales), expired links, 404 pages, and senior roles.
+3. **It ranks openings into Strong Matches and Matches With Notes** and tracks what you've already seen on your computer so every new report badges brand-new openings as **`NEW`**.
 4. **It saves a clean, clickable PDF** to a folder on your computer (like `Documents/JobRadar/Job_Openings_2026-11-30.pdf`) that you can read or forward directly to friends, classmates, or placement groups on WhatsApp/Email.
 5. **It runs on a schedule (Daily / Weekly)** at **zero charges** - no paid scraping APIs, no servers to rent, and no extra Python packages to install!
 6. **Smart Missed-Run Catch-Up:** If your laptop was shut down, asleep, or the app was closed when a scheduled scan was supposed to run, Job Radar notices the next time you open a chat and **asks once** if you'd like to run a catch-up scan.
@@ -82,9 +82,9 @@ Ask your AI assistant:
 *(Or run it yourself from Terminal/PowerShell: `python3 ~/.gemini/config/plugins/job-radar/scripts/ui.py` on Mac/Linux, or `python "$env:USERPROFILE\.gemini\config\plugins\job-radar\scripts\ui.py"` on Windows.)*
 
 Your browser opens a clean local dashboard (`http://127.0.0.1:8765`, 100% private on your computer) with 4 simple tabs:
-1. **Job Preferences:** 1-click Quick Start templates (*Biotech Fresher*, *Pharma/Clinical*, *Software Fresher*, *Core Engineering*), how-recent slider, clickable city chips, skill/keyword tags, extra companies to watch, and PDF folder.
-2. **Find Jobs:** Click **Search Jobs Now** to check live company job boards, filter results, and click **Save as PDF**.
-3. **Schedule:** Pick how often, which days, and what time to check for jobs, see if any run was missed, and copy the 1-line setup for Antigravity or your computer's built-in scheduler.
+1. **Job Preferences:** 1-click Quick Start templates (*Biotech Fresher*, *Pharma/Clinical*, *Software Fresher*, *Core Engineering*), how-recent slider, clickable city chips, skill/keyword tags, extra companies to watch, and PDF folder. Every change **auto-saves** automatically - just click **Find Jobs** when ready.
+2. **Find Jobs:** Shows a **live progress bar** (company being checked, sites done/remaining, and estimated time left), groups openings into **Strong Matches**, **Matches With Notes**, and **Verified Job Board Leads**, and lets you click **Save as PDF**.
+3. **Schedule:** Pick how often, which days, and what time to check using your computer's **local time** (no timezone setup needed), follow the 2-step copy & paste for Antigravity, or expand the optional **Advanced** section for Claude Code, Codex, or your computer's built-in scheduler.
 4. **Saved PDFs:** View and open every dated PDF report you've generated with one click.
 
 ### Option B: Guided Chat Q&A (Inside Antigravity, Claude, Codex, or Cursor)
@@ -157,6 +157,7 @@ Nothing is sent to any third-party Job Radar server. Everything stays on your ma
 
 ## Troubleshooting (Common Questions)
 
+- **"Scheduled Antigravity run says browser/network access was declined":** Unattended Antigravity Automations only allow pre-approved website domains and scripts. Re-run setup (`Set up my automated Job Radar profile and schedule`) with the latest version of Job Radar (it now auto-populates every target website domain and the right Windows/Mac Python command via `scripts/generate_automation.py`), then review permissions in the **Automations** dashboard before toggling it ON.
 - **"Command not found: `python3`" (Windows):** Windows usually names Python `python` instead of `python3`. Re-run `.\install.ps1` (it automatically adapts hooks for Windows) or reinstall Python from [python.org](https://www.python.org/downloads/) with **"Add Python to PATH"** checked.
 - **"PDF wasn't created - I got an `.html` file instead":** Job Radar couldn't find Chrome, Edge, Brave, or Chromium on your system. You can open the `.html` file in any browser (Safari, Firefox, etc.) and press **Cmd+P / Ctrl+P, then Save as PDF**, or install Chrome/Edge for automatic PDF creation.
 - **"Can I customize which companies are scanned for my whole college/team?"** Yes! Fork this repo, add companies to `templates/industry_presets.json`, and share your fork's GitHub link with your classmates or placement group.
@@ -188,11 +189,12 @@ job-radar/
 │   └── job-radar-scan/SKILL.md     # Hybrid ATS + live verification + PDF workflow
 ├── scripts/
 │   ├── ui.py                       # Zero-dependency local Web Dashboard (http://127.0.0.1:8765)
-│   ├── ats_scanner.py              # Public ATS & JSON-LD scanner (stdlib only)
+│   ├── ats_scanner.py              # Multi-portal scanner (Workday, Phenom, SuccessFactors, SmartRecruiters, Greenhouse, Lever) + precision filter
 │   ├── dedup.py                    # SQLite NEW-job tracker
 │   ├── render_pdf.py               # Cross-platform Chrome/Edge/Chromium PDF renderer
 │   ├── state_manager.py            # Local schedule & missed-run state tracker
 │   ├── session_start_hook.py       # Prompt-once missed-run hook (Antigravity + Claude)
+│   ├── generate_automation.py      # Generates Antigravity Automation with exact domain & Python permissions
 │   └── os_scheduler.py             # macOS launchd / Windows Task Scheduler / Linux systemd generator
 └── templates/
     ├── dashboard.html              # Self-contained visual Web UI (no external CDNs)

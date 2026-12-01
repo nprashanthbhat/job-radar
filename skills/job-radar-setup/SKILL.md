@@ -94,42 +94,15 @@ Collect any missing details concisely:
 Check which environment you are running in:
 
 ### Path A - Running in Antigravity (Native Antigravity Automations + Missed-Run Prompt Hook)
-1. Translate the schedule into `CRON_TZ=<IANA_ZONE> <5-field-cron>` (e.g., `CRON_TZ=Asia/Kolkata 0 9 * * 1`).
-2. Choose a clean `sidecar_id` (e.g., `job-radar-weekly`) and clear `display_name` (e.g., `"Job Radar - Weekly Digest"`).
-3. Before writing the file, briefly tell the user you are creating the **`<display_name>`** automation (avoid internal `sidecar.json` jargon).
-4. Write `~/.gemini/config/sidecars/<sidecar_id>/sidecar.json`:
-   ```json
-   {
-     "builtin": "schedule",
-     "args": [
-       "CRON_TZ=Asia/Kolkata 0 9 * * 1",
-       "agentapi",
-       "new-conversation",
-       "--",
-       "Run a Job Radar scan by reading <job_radar_root>/skills/job-radar-scan/SKILL.md and executing its full hybrid ATS + browser verification workflow using <home>/.job-radar/profile.json. Deduplicate via <home>/.job-radar/seen_jobs.db, generate a dated PDF in output_dir, and record the run via <job_radar_root>/scripts/state_manager.py --record-run."
-     ],
-     "restart_policy": "always",
-     "display_name": "Job Radar - Weekly Digest",
-     "description": "Runs scheduled verified Job Radar scans and saves a shareable PDF digest.",
-     "agent_permissions": {
-       "workspace_uris": [
-         "file://<output_dir>"
-       ],
-       "access_grants": [
-         "read_file(<home>/.job-radar)",
-         "write_file(<home>/.job-radar)",
-         "read_file(<job_radar_root>)",
-         "command(python3 <job_radar_root>/scripts/ats_scanner.py)",
-         "command(python3 <job_radar_root>/scripts/dedup.py)",
-         "command(python3 <job_radar_root>/scripts/render_pdf.py)",
-         "command(python3 <job_radar_root>/scripts/state_manager.py)"
-       ]
-     }
-   }
+1. First tell the user in one short sentence that you are now creating their scheduled **Job Radar** automation (avoid internal `sidecar.json` jargon).
+2. Run the bundled generator script so **every** target portal domain (`read_url` + `execute_url`) and the correct OS Python binary (`python` on Windows, `python3` on macOS/Linux) are populated automatically without missing any permission grant:
+   ```bash
+   python3 "<job_radar_root>/scripts/generate_automation.py" --write
    ```
-   - Use **snake_case** field names, `"restart_policy": "always"`, real absolute paths, and **never** use wildcard grants (`command(*)`, `read_file(*)`).
-   - **Never** edit `user_config.json` or enable the automation yourself.
-5. Tell the user **`<display_name>`** is created, link them to `[Open Automations Dashboard](sidecar://dashboard)` to enable it, mention that missed runs (when the laptop is asleep/off) will automatically prompt them once next time they open Antigravity, and offer a **one-time test run** right now to generate their first PDF and lock in verified permissions.
+   *(On Windows, use `python` instead of `python3`. Never edit `user_config.json` or enable the automation yourself, and never add wildcard grants like `read_url(*)` or `command(*)`.)*
+3. Read the JSON output from `generate_automation.py` to get the exact **`display_name`** and `sidecar_id`.
+4. Tell the user that **`<display_name>`** has been created with pre-approved access for their configured job portals, and link them to `[Open Automations Dashboard](sidecar://dashboard)` so they can review permissions and toggle it ON.
+5. Remind them that unattended runs auto-deny any unapproved command or website domain, and offer a **one-time test run** right now to generate their first PDF and verify permissions (on Windows/macOS, note that approving `ats_scanner.py` network access during the test run lets future scheduled runs stay fast).
 
 ### Path B - Running in Claude Code, OpenAI Codex, Cursor, or Another Agent
 1. Generate the OS-native schedule config (which includes built-in missed-run catch-up via macOS `launchd`, Windows Task Scheduler `-StartWhenAvailable`, or Linux `systemd` `Persistent=true`):

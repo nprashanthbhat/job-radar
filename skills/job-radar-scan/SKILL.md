@@ -36,9 +36,11 @@ python3 "<job_radar_root>/scripts/ats_scanner.py" \
   --out "<home>/.job-radar/tmp/ats_raw.json"
 ```
 
-*(On macOS, prepend `export PATH="/usr/local/bin:$PATH";` if needed.)*
+*(On macOS, prepend `export PATH="/usr/local/bin:$PATH";` if needed. On Windows, use `python`.)*
 
-Inspect `<home>/.job-radar/tmp/ats_raw.json`:
+- **Graceful fallback if terminal network is blocked:** In unattended/sandboxed runs where `ats_scanner.py` cannot reach external networks, do **not** abort the whole scan! Read `<job_radar_root>/templates/industry_presets.json` for the user's sector and proceed directly to **Step 3** using the `browser` subagent (or web search) on the pre-approved target portal domains.
+
+Inspect `<home>/.job-radar/tmp/ats_raw.json` (when Step 2 succeeds):
 - `ats_matches`: already fetched from official ATS APIs (still review eligibility text for exact fit vs. caveats).
 - `aggregator_leads`: leads from feeds like BioTecNika - **NEVER include blindly**; verify every promising lead's outbound official company apply URL live!
 - `ats_audited_zero`: official ATS portals that cleanly returned 0 matching fresh roles (keep for the Audit section).

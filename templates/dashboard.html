@@ -659,8 +659,18 @@
         <div class="kpi"><div class="kpi-label">More Company Sites</div><div class="kpi-val" id="kpiBrowser">0</div></div>
       </div>
 
-      <div id="scanProgress" style="display:none; padding:12px; background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:8px; margin-bottom:12px; font-size:13px;">
-        Checking company job boards now... this usually takes 15-30 seconds.
+      <div id="scanProgress" style="display:none; padding:14px 16px; background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px; margin-bottom:8px;">
+          <strong id="progCompany" style="color:var(--text);">Starting job search...</strong>
+          <span id="progMeta" style="color:var(--muted); font-weight:600;">0% | Estimating time...</span>
+        </div>
+        <div style="width:100%; height:9px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+          <div id="progBarFill" style="width:3%; height:100%; background:linear-gradient(90deg, var(--primary), #14b8a6); border-radius:999px; transition:width 0.35s ease;"></div>
+        </div>
+        <div id="progSub" style="margin-top:7px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span>Checking live company websites...</span>
+          <span id="progElapsed">Elapsed: 0s</span>
+        </div>
       </div>
 
       <div id="pdfResultBox" style="display:none; padding:12px 15px; background:var(--success-soft); border:1px solid #86efac; border-radius:8px; margin-bottom:12px; font-size:13px; color:#14532d; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -694,8 +704,8 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2>Automatic Schedule</h2>
-          <p>Choose how often to check for new jobs. Changes save automatically.</p>
+          <h2>When Should Job Radar Check for Jobs?</h2>
+          <p>Pick how often you want fresh job updates. Uses your computer's local time automatically.</p>
         </div>
       </div>
 
@@ -711,28 +721,22 @@
             </select>
           </div>
           <div class="field" id="daysField">
-            <label>Days of the Week</label>
+            <label>Which Days</label>
             <div class="chip-group" id="dayChips"></div>
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="schedTime">Time</label>
-              <input id="schedTime" type="time" value="09:00" onchange="refreshScheduleSnippets(); scheduleAutoSave(true);" />
-            </div>
-            <div class="field">
-              <label for="schedTz">Time Zone</label>
-              <input id="schedTz" type="text" placeholder="Asia/Kolkata" oninput="refreshScheduleSnippets(); scheduleAutoSave();" />
-            </div>
+          <div class="field" style="max-width:220px;">
+            <label for="schedTime">Time (Local Time)</label>
+            <input id="schedTime" type="time" value="09:00" onchange="refreshScheduleSnippets(); scheduleAutoSave(true);" />
           </div>
         </div>
 
         <div class="card" style="background:var(--surface-alt); box-shadow:none; margin-bottom:0;">
-          <h3 style="margin:0 0 10px; font-size:14px;">Schedule Summary</h3>
-          <div style="font-size:13px; display:grid; gap:8px;">
-            <div><strong>Status:</strong> <span id="stEnabled" class="badge badge-info"> - </span></div>
-            <div><strong>Last Checked:</strong> <span id="stLastRun">Not run yet</span></div>
+          <h3 style="margin:0 0 12px; font-size:14px;">Your Schedule Summary</h3>
+          <div style="font-size:13px; display:grid; gap:10px;">
+            <div><strong>Status:</strong> <span id="stEnabled" class="badge badge-info">-</span></div>
             <div><strong>Next Check:</strong> <span id="stNextDue">Not scheduled</span></div>
-            <div><strong>If Computer Was Off:</strong> <span class="badge badge-ok">Ask once next time</span></div>
+            <div><strong>Last Checked:</strong> <span id="stLastRun">Not run yet</span></div>
+            <div><strong>If Computer Was Off:</strong> <span class="badge badge-ok">Asks you once next time</span></div>
           </div>
         </div>
       </div>
@@ -742,20 +746,24 @@
       <div class="card-header">
         <div>
           <h2>Turn On Automatic Runs</h2>
-          <p>Save your schedule above, then pick how you want it to run automatically.</p>
+          <p>Two quick steps to start getting automatic job reports on your chosen schedule:</p>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div>
-          <h3 style="margin:0 0 6px; font-size:14px;">Using Antigravity (Easiest)</h3>
-          <p style="font-size:12.5px; color:var(--muted); margin:0 0 8px;">Paste this message into Antigravity chat to turn on automatic runs:</p>
-          <pre id="agySnippet" class="codebox"></pre>
-          <button class="btn btn-secondary btn-small" style="margin-top:8px;" onclick="copyText(document.getElementById('agySnippet').textContent)">Copy Message</button>
+      <div style="display:grid; gap:10px; font-size:13.5px;">
+        <div><strong>Step 1:</strong> Click <strong>Copy Message</strong> below.</div>
+        <div><strong>Step 2:</strong> Paste it into your Antigravity chat and press Enter.</div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:12px 14px; margin-top:2px;">
+          <span id="agySnippet" style="flex:1; font-size:13px; color:var(--text);"></span>
+          <button class="btn btn-primary btn-small" onclick="copyText(document.getElementById('agySnippet').textContent)">Copy Message</button>
         </div>
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <h3 style="margin:0; font-size:14px;">Using Your Computer's Built-In Scheduler</h3>
+      </div>
+
+      <details style="margin-top:16px; border-top:1px solid var(--border-soft); padding-top:12px;">
+        <summary style="cursor:pointer; font-size:13px; font-weight:600; color:var(--muted);">Using Claude Code, Codex, or your computer's built-in scheduler? (Advanced)</summary>
+        <div style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; color:var(--muted);">Choose how you want your computer to run the scheduled check:</span>
             <select id="osAgentMode" style="width:auto; padding:4px 8px; font-size:12px;" onchange="refreshOsSchedule()">
               <option value="standalone">Direct (No AI App Needed)</option>
               <option value="claude">Claude Code</option>
@@ -765,7 +773,7 @@
           <pre id="osSnippet" class="codebox">Loading schedule...</pre>
           <button class="btn btn-secondary btn-small" style="margin-top:8px;" onclick="copyText(document.getElementById('osSnippet').textContent)">Copy Setup</button>
         </div>
-      </div>
+      </details>
     </div>
   </section>
 
@@ -1062,8 +1070,7 @@ function collectPayload() {
     schedule: {
       cadence: document.getElementById("schedCadence").value,
       days: Array.from(selectedDays),
-      time: document.getElementById("schedTime").value || "09:00",
-      timezone: document.getElementById("schedTz").value.trim() || BOOT.system.timezone
+      time: document.getElementById("schedTime").value || "09:00"
     }
   };
 }
@@ -1086,7 +1093,9 @@ async function saveAllSettings(silent = false) {
     if (pill) pill.textContent = "All changes saved";
     if (res && res.state) {
       document.getElementById("stEnabled").textContent = res.state.enabled ? "Active" : "Manual Only";
-      document.getElementById("stNextDue").textContent = res.state.next_due_at || "Not scheduled";
+      document.getElementById("stNextDue").textContent = res.state.enabled
+        ? (res.state.next_due_human || res.state.next_due_at || "Scheduled")
+        : "Not scheduled";
     }
     refreshScheduleSnippets();
     refreshOsSchedule();
@@ -1109,10 +1118,9 @@ function refreshScheduleSnippets() {
   document.getElementById("daysField").style.display = (cad === "weekly" || cad === "biweekly") ? "block" : "none";
   const days = Array.from(selectedDays).join(", ");
   const time = document.getElementById("schedTime").value || "09:00";
-  const tz = document.getElementById("schedTz").value.trim() || "Asia/Kolkata";
   const desc = cad === "disabled"
-    ? "Manual only (no automatic schedule selected)."
-    : `Turn on my scheduled Job Radar updates using my saved settings: run ${cad} (${cad === "daily" ? "every day" : days}) at ${time} (${tz}).`;
+    ? "Manual only - choose Weekly, Twice a Week, or Every Day above to turn on automatic runs."
+    : `Turn on my scheduled Job Radar updates using my saved settings: run ${cad} (${cad === "daily" ? "every day" : days}) at ${time} local time.`;
   document.getElementById("agySnippet").textContent = desc;
 }
 
@@ -1136,24 +1144,67 @@ async function refreshOsSchedule() {
   }
 }
 
+function formatSeconds(sec) {
+  const s = Math.max(0, parseInt(sec, 10) || 0);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem ? `${m}m ${rem}s` : `${m}m`;
+}
+
 async function runFastScan() {
   const btn = document.getElementById("btnRunScan");
   const prog = document.getElementById("scanProgress");
+  const bar = document.getElementById("progBarFill");
+  const compEl = document.getElementById("progCompany");
+  const metaEl = document.getElementById("progMeta");
+  const subEl = document.getElementById("progSub").firstElementChild;
+  const elapsedEl = document.getElementById("progElapsed");
+
   btn.disabled = true;
   btn.textContent = "Searching...";
   prog.style.display = "block";
+  bar.style.width = "3%";
+  compEl.textContent = "Preparing search...";
+  metaEl.textContent = "0% | Starting...";
+  subEl.textContent = "Checking live company job boards...";
+  elapsedEl.textContent = "Elapsed: 0s";
   document.getElementById("pdfResultBox").style.display = "none";
+
+  const startedAt = Date.now();
+  let pollTimer = setInterval(async () => {
+    const localElapsed = Math.floor((Date.now() - startedAt) / 1000);
+    elapsedEl.textContent = `Elapsed: ${formatSeconds(localElapsed)}`;
+    try {
+      const p = await api("/api/scan-progress");
+      if (!p || !p.total) return;
+      const done = Math.min(p.completed, p.total);
+      const stepNum = Math.min(p.total, done + 1);
+      bar.style.width = `${Math.max(4, p.percent || 0)}%`;
+      compEl.textContent = p.running
+        ? `Checking ${p.current_company} (${stepNum} of ${p.total} sites)`
+        : `Finished checking all ${p.total} sites`;
+      const etaTxt = p.running
+        ? (p.eta_seconds > 0 ? `About ${formatSeconds(p.eta_seconds)} left` : "Almost done...")
+        : "Done";
+      metaEl.textContent = `${p.percent || 0}% | ${etaTxt}`;
+      const pending = Math.max(0, p.total - done);
+      subEl.textContent = `Done: ${done} | Remaining: ${pending} | Found so far: ${p.matches_so_far || 0} matches, ${p.leads_so_far || 0} leads`;
+    } catch (_) {}
+  }, 700);
 
   try {
     // Save latest edits first so scan uses current form values
     await api("/api/profile", "POST", collectPayload());
     const data = await api("/api/scan", "POST", {});
+    bar.style.width = "100%";
     lastScanData = data;
     renderScanResults();
-    showToast(`Found ${data.ats_matches.length} matching jobs and ${data.aggregator_leads.length} extra leads.`);
+    showToast(`Found ${data.ats_matches.length} matching jobs and ${data.aggregator_leads.length} verified leads.`);
   } catch (err) {
     showToast("Search failed: " + err.message);
   } finally {
+    clearInterval(pollTimer);
     btn.disabled = false;
     btn.textContent = "Search Jobs Now";
     prog.style.display = "none";
@@ -1179,49 +1230,53 @@ function renderScanResults() {
   if (!lastScanData) return;
 
   const { matches, leads } = getFilteredScanMatches();
+  const strong = matches.filter(j => j.tier === "direct");
+  const withNotes = matches.filter(j => j.tier !== "direct");
   document.getElementById("kpiAts").textContent = matches.length;
   document.getElementById("kpiLeads").textContent = leads.length;
   document.getElementById("kpiZero").textContent = (lastScanData.ats_audited_zero || []).length;
   document.getElementById("kpiBrowser").textContent = (lastScanData.browser_fallback_targets || []).length;
   document.getElementById("btnExportPdf").disabled = (matches.length === 0 && leads.length === 0);
 
-  let html = "";
-  if (matches.length) {
-    html += `<h3 style="margin:6px 0 10px; font-size:14px;">Verified Company Openings (${matches.length})</h3>`;
-    html += matches.map(j => `
-      <div class="job-row">
+  const renderCard = (j, isLead = false) => `
+      <div class="job-row ${j.tier === 'caveat' || isLead ? 'lead-row' : ''}">
         <div class="job-head">
           <div>
-            <div class="job-company">${escHtml(j.company)}</div>
+            <div class="job-company">${escHtml(j.company)} ${j.tier === 'direct' ? '<span class="badge badge-ok">Strong Match</span>' : '<span class="badge badge-warn">Check Details</span>'}</div>
             <div class="job-title">${escHtml(j.title)} ${j.req_id ? `<span class="badge badge-info">ID ${escHtml(j.req_id)}</span>` : ""}</div>
-            <div class="job-meta">${escHtml(j.location)} | Posted: ${escHtml(j.posted_date)}</div>
+            <div class="job-meta">${escHtml(j.location)} | Posted: ${escHtml(j.posted_date)}${j.match_reason ? ` | ${escHtml(j.match_reason)}` : ""}</div>
           </div>
-          <a href="${escHtml(j.apply_url)}" target="_blank" class="btn btn-primary btn-small">View &amp; Apply</a>
+          <a href="${escHtml(j.apply_url || j.reference_url || '#')}" target="_blank" class="btn ${j.tier === 'direct' ? 'btn-primary' : 'btn-secondary'} btn-small">${String(j.apply_url || '').startsWith('mailto:') ? 'Email HR' : 'View &amp; Apply'}</a>
         </div>
-        ${j.description_preview ? `<div class="job-desc">${escHtml(j.description_preview.slice(0, 280))}...</div>` : ""}
+        ${j.eligibility ? `<div class="job-desc" style="color:var(--text);"><strong>Eligibility:</strong> ${escHtml(j.eligibility)}</div>` : ""}
+        ${j.caveat ? `<div class="job-desc" style="color:#92400e;"><strong>Note:</strong> ${escHtml(j.caveat)}</div>` : ""}
+        ${!j.eligibility && (j.description_preview || j.excerpt) ? `<div class="job-desc">${escHtml((j.description_preview || j.excerpt).slice(0, 260))}...</div>` : ""}
       </div>
-    `).join("");
-  }
+    `;
 
+  let html = "";
+  if (strong.length) {
+    html += `<h3 style="margin:6px 0 10px; font-size:14px;">Strong Matches (${strong.length})</h3>`;
+    html += strong.map(j => renderCard(j, false)).join("");
+  }
+  if (withNotes.length) {
+    html += `<h3 style="margin:16px 0 10px; font-size:14px;">Matches With Notes (${withNotes.length})</h3>`;
+    html += withNotes.map(j => renderCard(j, false)).join("");
+  }
   if (leads.length) {
-    html += `<h3 style="margin:16px 0 10px; font-size:14px;">Other Job Leads (${leads.length})</h3>`;
-    html += leads.slice(0, 20).map(l => `
-      <div class="job-row lead-row">
-        <div class="job-head">
-          <div>
-            <div class="job-company">${escHtml(l.source)} <span class="badge badge-warn">Check Link</span></div>
-            <div class="job-title">${escHtml(l.title)}</div>
-            <div class="job-meta">Posted: ${escHtml(l.posted_date)}</div>
-          </div>
-          <a href="${escHtml(l.reference_url)}" target="_blank" class="btn btn-secondary btn-small">View Post</a>
-        </div>
-        ${l.excerpt ? `<div class="job-desc">${escHtml(l.excerpt)}</div>` : ""}
-      </div>
-    `).join("");
+    html += `<h3 style="margin:16px 0 10px; font-size:14px;">Verified Job Board Leads (${leads.length})</h3>`;
+    html += leads.slice(0, 20).map(l => renderCard(l, true)).join("");
   }
 
   if (!matches.length && !leads.length) {
     html = `<p style="color:var(--muted); font-size:13px;">No openings matched this filter right now. Try widening your keywords or date range, or ask your assistant to check the other ${(lastScanData.browser_fallback_targets || []).length} company websites.</p>`;
+  }
+
+  if ((lastScanData.ats_audited_zero || []).length) {
+    html += `<div class="hint" style="margin-top:12px;">Checked with no matching fresh openings: ${escHtml(lastScanData.ats_audited_zero.join(", "))}</div>`;
+  }
+  if ((lastScanData.screened_out || []).length) {
+    html += `<div class="hint" style="margin-top:4px;">Automatically filtered out ${lastScanData.screened_out.length} unrelated, expired, or senior listings.</div>`;
   }
 
   container.innerHTML = html;
@@ -1231,12 +1286,13 @@ async function exportCurrentPdf() {
   if (!lastScanData) return;
   const btn = document.getElementById("btnExportPdf");
   btn.disabled = true;
-  btn.textContent = "Generating PDF...";
+  btn.textContent = "Saving PDF...";
   try {
-    const { matches } = getFilteredScanMatches();
+    const { matches, leads } = getFilteredScanMatches();
     const res = await api("/api/export-pdf", "POST", {
-      matches,
-      zero_match_portals: lastScanData.ats_audited_zero || []
+      matches: [...matches, ...leads],
+      zero_match_portals: lastScanData.ats_audited_zero || [],
+      screened_out: lastScanData.screened_out || []
     });
     const box = document.getElementById("pdfResultBox");
     box.style.display = "flex";
@@ -1335,11 +1391,10 @@ async function loadBootstrap() {
   selectedDays = new Set(Array.isArray(st.days) && st.days.length ? st.days : ["MON"]);
   renderDays();
   document.getElementById("schedTime").value = st.time || "09:00";
-  document.getElementById("schedTz").value = st.timezone || BOOT.system.timezone || "Asia/Kolkata";
 
-  document.getElementById("stEnabled").textContent = st.enabled ? `Active (${st.cadence || "weekly"})` : "Not Scheduled";
-  document.getElementById("stLastRun").textContent = st.last_run_at || "Never";
-  document.getElementById("stNextDue").textContent = st.next_due_at || "Not scheduled";
+  document.getElementById("stEnabled").textContent = st.enabled ? `Active (${st.cadence || "weekly"})` : "Manual Only";
+  document.getElementById("stLastRun").textContent = st.last_run_human || "Not run yet";
+  document.getElementById("stNextDue").textContent = st.enabled ? (st.next_due_human || "Scheduled") : "Not scheduled";
   refreshScheduleSnippets();
 
   // Reports

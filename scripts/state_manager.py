@@ -38,8 +38,19 @@ DAY_MAP = {
 DEFAULT_STATE_PATH = Path.home() / ".job-radar" / "state.json"
 
 
+def format_local_human(iso_str: Optional[str]) -> Optional[str]:
+    if not iso_str:
+        return None
+    try:
+        parsed = dt.datetime.fromisoformat(iso_str)
+        local_dt = parsed.astimezone() if parsed.tzinfo else parsed
+        return local_dt.strftime("%a, %d %b %Y at %I:%M %p")
+    except Exception:
+        return iso_str
+
+
 def get_tz(tz_name: Optional[str]) -> dt.tzinfo:
-    if tz_name and ZoneInfo is not None:
+    if tz_name and tz_name.lower() != "local" and ZoneInfo is not None:
         try:
             return ZoneInfo(tz_name)
         except Exception:
@@ -138,8 +149,10 @@ def set_schedule(
         "cadence": cadence.lower().strip(),
         "days": [d.strip().upper() for d in days] if days else ["MON"],
         "time": time_str,
-        "timezone": tz_name or str(now.tzinfo or "UTC"),
+        "timezone": "local",
         "next_due_at": next_due.isoformat(),
+        "next_due_human": format_local_human(next_due.isoformat()),
+        "last_run_human": format_local_human(state.get("last_run_at")),
         "last_prompted_for_due_at": None,
         "updated_at": now.isoformat(),
     })
@@ -152,6 +165,7 @@ def record_run(path: Path) -> Dict[str, Any]:
     tz_name = state.get("timezone")
     now = now_in_tz(tz_name)
     state["last_run_at"] = now.isoformat()
+    state["last_run_human"] = format_local_human(state["last_run_at"])
     state["last_prompted_for_due_at"] = None
     if state.get("enabled"):
         next_due = compute_next_due(
@@ -162,6 +176,7 @@ def record_run(path: Path) -> Dict[str, Any]:
             reference=now,
         )
         state["next_due_at"] = next_due.isoformat()
+        state["next_due_human"] = format_local_human(state["next_due_at"])
     state["updated_at"] = now.isoformat()
     save_state(path, state)
     return state

@@ -14,6 +14,34 @@
       ],
       "ats_sources": [
         {
+          "company": "Reliance Life Sciences",
+          "type": "rellife",
+          "url": "https://careers.rellife.com/frmJobSearch.aspx"
+        },
+        {
+          "company": "Danaher",
+          "type": "phenom",
+          "base_url": "https://jobs.danaher.com",
+          "max_pages": 4
+        },
+        {
+          "company": "Thermo Fisher Scientific",
+          "type": "phenom",
+          "base_url": "https://jobs.thermofisher.com",
+          "max_pages": 4
+        },
+        {
+          "company": "Merck KGaA",
+          "type": "phenom",
+          "base_url": "https://careers.merckgroup.com",
+          "max_pages": 3
+        },
+        {
+          "company": "Syngene International",
+          "type": "successfactors",
+          "base_url": "https://careers.syngeneintl.com"
+        },
+        {
           "company": "Sartorius",
           "type": "workday",
           "base_url": "https://sartorius.wd3.myworkdayjobs.com",
@@ -61,38 +89,12 @@
           "company_slug": "Eurofins"
         },
         {
-          "company": "BioTecNika (Industry Feed)",
+          "company": "BioTecNika",
           "type": "wordpress_feed",
-          "api_url": "https://www.biotecnika.org/wp-json/wp/v2/posts",
-          "notes": "Requires verifying outbound official company apply URLs before including."
+          "api_url": "https://www.biotecnika.org/wp-json/wp/v2/posts"
         }
       ],
       "browser_targets": [
-        {
-          "company": "Thermo Fisher Scientific",
-          "url": "https://jobs.thermofisher.com",
-          "notes": "Filter by country and sort by most recent; verify JSON-LD datePosted."
-        },
-        {
-          "company": "Danaher / Cytiva / Beckman Coulter Life Sciences",
-          "url": "https://jobs.danaher.com",
-          "notes": "Filter by country and operating company (Cytiva, Beckman Coulter Life Sciences, Pall)."
-        },
-        {
-          "company": "Merck KGaA (MilliporeSigma)",
-          "url": "https://careers.merckgroup.com",
-          "notes": "Filter by country and early-career / entry-level."
-        },
-        {
-          "company": "Reliance Life Sciences",
-          "url": "https://careers.rellife.com/",
-          "notes": "Check Young Professionals / Associate openings and exact posted date."
-        },
-        {
-          "company": "Syngene International",
-          "url": "https://careers.syngeneintl.com/",
-          "notes": "Check Early Professionals, Trainee, and recent Associate openings."
-        },
         {
           "company": "Biocon & Biocon Biologics",
           "url": "https://career10.successfactors.com/career?company=bioconlimi",
@@ -128,6 +130,28 @@
       ],
       "ats_sources": [
         {
+          "company": "Roche",
+          "type": "phenom",
+          "base_url": "https://careers.roche.com",
+          "max_pages": 3
+        },
+        {
+          "company": "Thermo Fisher Scientific",
+          "type": "phenom",
+          "base_url": "https://jobs.thermofisher.com",
+          "max_pages": 4
+        },
+        {
+          "company": "Reliance Life Sciences",
+          "type": "rellife",
+          "url": "https://careers.rellife.com/frmJobSearch.aspx"
+        },
+        {
+          "company": "Syngene International",
+          "type": "successfactors",
+          "base_url": "https://careers.syngeneintl.com"
+        },
+        {
           "company": "Eurofins",
           "type": "smartrecruiters",
           "company_slug": "Eurofins"
@@ -147,24 +171,9 @@
           "notes": "Sort by newest and filter by country."
         },
         {
-          "company": "Roche",
-          "url": "https://careers.roche.com/global/en",
-          "notes": "Filter by country and Job Level = Entry Level / Individual Contributor."
-        },
-        {
           "company": "Novo Nordisk",
           "url": "https://www.novonordisk.com/careers/find-a-job.html",
           "notes": "Filter by country and entry-level tracks."
-        },
-        {
-          "company": "Thermo Fisher Scientific (PPD Clinical)",
-          "url": "https://jobs.thermofisher.com",
-          "notes": "Filter Clinical Research & Safety roles."
-        },
-        {
-          "company": "Reliance Life Sciences",
-          "url": "https://careers.rellife.com/",
-          "notes": "Check QA/QC/Clinical/Biopharma roles."
         }
       ]
     },
@@ -249,6 +258,12 @@
           "base_url": "https://sartorius.wd3.myworkdayjobs.com",
           "tenant": "sartorius",
           "site": "sartoriuscareers"
+        },
+        {
+          "company": "Danaher",
+          "type": "phenom",
+          "base_url": "https://jobs.danaher.com",
+          "max_pages": 3
         }
       ],
       "browser_targets": [

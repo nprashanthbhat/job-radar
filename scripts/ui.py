@@ -46,6 +46,7 @@ PROFILE_PATH = HOME_DATA_DIR / "profile.json"
 STATE_PATH = HOME_DATA_DIR / "state.json"
 SEEN_DB_PATH = HOME_DATA_DIR / "seen_jobs.db"
 ATS_CACHE_PATH = HOME_DATA_DIR / "tmp" / "ats_raw.json"
+PROGRESS_PATH = HOME_DATA_DIR / "tmp" / "scan_progress.json"
 DASHBOARD_HTML_PATH = REPO_DIR / "templates" / "dashboard.html"
 PRESETS_PATH = REPO_DIR / "templates" / "industry_presets.json"
 
@@ -221,6 +222,9 @@ class JobRadarHandler(BaseHTTPRequestHandler):
             profile, exists = load_profile()
             presets = json.loads(PRESETS_PATH.read_text(encoding="utf-8")) if PRESETS_PATH.exists() else {"sectors": {}}
             state = state_manager.load_state(STATE_PATH)
+            if state:
+                state["next_due_human"] = state_manager.format_local_human(state.get("next_due_at"))
+                state["last_run_human"] = state_manager.format_local_human(state.get("last_run_at"))
             due_status = state_manager.check_due(STATE_PATH, mark_prompted=False)
             last_scan = None
             if ATS_CACHE_PATH.exists():
@@ -246,6 +250,16 @@ class JobRadarHandler(BaseHTTPRequestHandler):
                     "repo_dir": str(REPO_DIR),
                 },
             })
+            return
+
+        if path == "/api/scan-progress":
+            if PROGRESS_PATH.exists():
+                try:
+                    self._send_json(json.loads(PROGRESS_PATH.read_text(encoding="utf-8")))
+                    return
+                except Exception:
+                    pass
+            self._send_json({"running": False, "completed": 0, "total": 0, "percent": 0, "current_company": ""})
             return
 
         if path == "/api/reports/open":
@@ -318,7 +332,7 @@ class JobRadarHandler(BaseHTTPRequestHandler):
                     cadence="weekly",
                     days=schedule_in.get("days") or ["MON"],
                     time_str=str(schedule_in.get("time") or "09:00"),
-                    tz_name=schedule_in.get("timezone") or detect_iana_timezone(),
+                    tz_name="local",
                     enabled=False,
                 )
             else:
@@ -327,7 +341,7 @@ class JobRadarHandler(BaseHTTPRequestHandler):
                     cadence=cad if cad in ("hourly", "daily", "weekly", "biweekly") else "weekly",
                     days=schedule_in.get("days") or ["MON"],
                     time_str=str(schedule_in.get("time") or "09:00"),
-                    tz_name=schedule_in.get("timezone") or detect_iana_timezone(),
+                    tz_name="local",
                     enabled=True,
                 )
             self._send_json({"ok": True, "profile": merged, "state": st})
@@ -338,6 +352,20 @@ class JobRadarHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": "Save your profile first before scanning."}, HTTPStatus.BAD_REQUEST)
                 return
             ATS_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            PROGRESS_PATH.write_text(
+                json.dumps({
+                    "running": True,
+                    "completed": 0,
+                    "total": 0,
+                    "percent": 2,
+                    "current_company": "Starting search...",
+                    "matches_so_far": 0,
+                    "leads_so_far": 0,
+                    "elapsed_seconds": 0,
+                    "eta_seconds": 35,
+                }),
+                encoding="utf-8",
+            )
             cmd = [
                 sys.executable,
                 str(SCRIPT_DIR / "ats_scanner.py"),
@@ -345,12 +373,15 @@ class JobRadarHandler(BaseHTTPRequestHandler):
                 str(PROFILE_PATH),
                 "--presets",
                 str(PRESETS_PATH),
+                "--progress-file",
+                str(PROGRESS_PATH),
                 "--out",
                 str(ATS_CACHE_PATH),
             ]
             try:
-                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
                 if proc.returncode != 0 or not ATS_CACHE_PATH.exists():
+                    PROGRESS_PATH.write_text(json.dumps({"running": False, "percent": 0, "current_company": "Error"}), encoding="utf-8")
                     self._send_json(
                         {"error": (proc.stderr or proc.stdout or "ATS scan failed")[:400]},
                         HTTPStatus.INTERNAL_SERVER_ERROR,
@@ -359,22 +390,27 @@ class JobRadarHandler(BaseHTTPRequestHandler):
                 scan_data = json.loads(ATS_CACHE_PATH.read_text(encoding="utf-8"))
                 self._send_json(scan_data)
             except subprocess.TimeoutExpired:
-                self._send_json({"error": "Scan timed out after 120 seconds."}, HTTPStatus.GATEWAY_TIMEOUT)
+                PROGRESS_PATH.write_text(json.dumps({"running": False, "percent": 0, "current_company": "Timed out"}), encoding="utf-8")
+                self._send_json({"error": "Scan timed out after 180 seconds."}, HTTPStatus.GATEWAY_TIMEOUT)
             return
 
         if path == "/api/export-pdf":
             profile, _ = load_profile()
             matches = body.get("matches") or []
             zero_portals = body.get("zero_match_portals") or []
+            screened_out = body.get("screened_out") or []
             today = dt.date.today()
             max_days = int(profile.get("max_age_days") or 30)
             start_day = today - dt.timedelta(days=max_days)
 
             direct_items = []
+            caveat_items = []
             for m in matches:
                 desc = str(m.get("description_preview") or "").strip()
-                bullets = [desc[:260] + ("..." if len(desc) > 260 else "")] if desc else ["Verified open via public ATS API."]
-                direct_items.append({
+                bullets = [desc[:260] + ("..." if len(desc) > 260 else "")] if desc else ["Verified open on official company website."]
+                apply_url = str(m.get("apply_url") or "#")
+                is_email = apply_url.startswith("mailto:")
+                entry = {
                     "company": m.get("company", "Unknown"),
                     "title": m.get("title", "Open Role"),
                     "req_id": m.get("req_id", ""),
@@ -382,32 +418,38 @@ class JobRadarHandler(BaseHTTPRequestHandler):
                     "posted_date": m.get("posted_date", "Recent"),
                     "deadline": m.get("deadline", ""),
                     "urgent": bool(m.get("urgent", False)),
-                    "eligibility": f"Matched profile ({profile.get('degree') or profile.get('experience_level', 'configured')}) via {m.get('source', 'ATS API')}.",
+                    "eligibility": m.get("eligibility") or m.get("match_reason") or f"Matched profile ({profile.get('degree') or profile.get('experience_level', 'configured')}).",
+                    "caveat": m.get("caveat") or "",
                     "bullets": bullets,
-                    "apply_url": m.get("apply_url", "#"),
-                    "apply_label": "Apply on Official Portal",
-                    "apply_short_label": "Apply ATS",
-                    "apply_meta": str(m.get("apply_url", "")).replace("https://", "").replace("http://", ""),
-                })
+                    "apply_url": apply_url,
+                    "apply_label": "Email HR" if is_email else "Apply Directly",
+                    "apply_short_label": "Email HR" if is_email else "Apply",
+                    "apply_meta": apply_url.replace("mailto:", "").replace("https://", "").replace("http://", ""),
+                    "reference_url": m.get("reference_url") or "",
+                }
+                if m.get("tier") == "caveat" or entry["caveat"]:
+                    caveat_items.append(entry)
+                else:
+                    direct_items.append(entry)
 
             report_payload = {
                 "meta": {
                     "kicker": "Job Radar | Verified Career Digest",
                     "title": f"{profile.get('profile_name', 'Job Radar')} - Active Openings",
-                    "subtitle": "Generated from live public ATS endpoints matching your configured Job Radar criteria.",
+                    "subtitle": "Directly verified active openings matching your Job Radar preferences.",
                     "verified_date": today.strftime("%d %b %Y"),
-                    "freshness_window": f"{start_day.strftime('%d %b')} - {today.strftime('%d %b %Y')} (≤ {max_days} Days)",
+                    "freshness_window": f"{start_day.strftime('%d %b')} - {today.strftime('%d %b %Y')} (<= {max_days} Days)",
                     "target_profile": f"{profile.get('degree') or 'Configured'} ({profile.get('experience_level', 'fresher')})",
                     "max_age_days": max_days,
                 },
                 "highlights": [],
                 "direct_matches": direct_items,
-                "caveat_matches": [],
+                "caveat_matches": caveat_items,
                 "audit": {
                     "zero_match_portals": zero_portals,
-                    "screened_out": [],
+                    "screened_out": screened_out[:12],
                     "tips": [
-                        "For browser-only portals (Thermo Fisher, Danaher, Reliance, Syngene, Biocon), run the Hybrid Scan in Antigravity, Claude Code, Codex, or Cursor."
+                        "Always review the official job link before applying, and tailor your resume to highlight relevant project or internship skills."
                     ],
                 },
             }
@@ -416,11 +458,13 @@ class JobRadarHandler(BaseHTTPRequestHandler):
             tmp_json.parent.mkdir(parents=True, exist_ok=True)
             tmp_json.write_text(json.dumps(report_payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
-            # Run SQLite deduplication
+            # Run SQLite deduplication on both direct and caveat matches
             conn = sqlite3.connect(str(SEEN_DB_PATH))
             try:
                 dedup.init_db(conn)
-                stats = dedup.process_jobs(report_payload["direct_matches"], conn, today.isoformat(), dry_run=False)
+                s1 = dedup.process_jobs(report_payload["direct_matches"], conn, today.isoformat(), dry_run=False)
+                s2 = dedup.process_jobs(report_payload["caveat_matches"], conn, today.isoformat(), dry_run=False)
+                stats = {"new": s1["new"] + s2["new"], "returning": s1["returning"] + s2["returning"]}
             finally:
                 conn.close()
             report_payload["dedup_summary"] = {"new_count": stats["new"], "returning_count": stats["returning"]}
