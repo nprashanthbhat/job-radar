@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Job Radar — Cross-Platform Shareable PDF Generator (Python 3 stdlib only).
+Job Radar - Cross-Platform Shareable PDF Generator (Python 3 stdlib only).
 
 Populates templates/report.html from a verified jobs JSON payload and renders a
 polished A4 PDF with clickable apply links via headless Chrome / Edge / Chromium
@@ -98,7 +98,7 @@ def build_summary_row(idx: int, job: Dict[str, Any], is_caveat: bool) -> str:
         f"<td>{esc(job.get('title'))}{req_sub}</td>"
         f"<td>{esc(job.get('location'))}</td>"
         f"<td>{posted_line}{deadline_line}</td>"
-        f'<td><a class="apply-mini" href="{esc(apply_url)}">{esc(apply_short)} &rarr;</a></td>'
+        f'<td><a class="apply-mini" href="{esc(apply_url)}">{esc(apply_short)}</a></td>'
         "</tr>"
     )
 
@@ -134,7 +134,7 @@ def build_job_card(idx: int, job: Dict[str, Any], is_caveat: bool) -> str:
 
     ref_link = ""
     if job.get("reference_url"):
-        ref_link = f' &bull; <a href="{esc(job["reference_url"])}">Reference Post</a>'
+        ref_link = f' | <a href="{esc(job["reference_url"])}">Reference Post</a>'
 
     return f"""
     <div class="{card_cls}">
@@ -152,7 +152,7 @@ def build_job_card(idx: int, job: Dict[str, Any], is_caveat: bool) -> str:
       {caveat_html}
       {bullets_html}
       <div class="apply-bar">
-        <a class="apply-btn" href="{esc(apply_url)}">{esc(apply_btn_label)} &rarr;</a>
+        <a class="apply-btn" href="{esc(apply_url)}">{esc(apply_btn_label)}</a>
         <div class="apply-meta">{esc(apply_meta)}{ref_link}</div>
       </div>
     </div>
@@ -164,7 +164,7 @@ def render_html(payload: Dict[str, Any], template_text: str) -> str:
     verified_date = meta.get("verified_date") or dt.date.today().strftime("%d %b %Y")
     title = meta.get("title") or "Verified Job Openings Digest"
     subtitle = meta.get("subtitle") or "Curated & directly verified active roles matching your configured Job Radar criteria."
-    kicker = meta.get("kicker") or "Job Radar • Verified Career Digest"
+    kicker = meta.get("kicker") or "Job Radar | Verified Career Digest"
     freshness = meta.get("freshness_window") or f"Last {meta.get('max_age_days', 30)} Days"
     target_profile = meta.get("target_profile") or "Configured Profile"
 
@@ -187,14 +187,14 @@ def render_html(payload: Dict[str, Any], template_text: str) -> str:
     if not highlights:
         for j, _ in all_jobs:
             if j.get("urgent"):
-                highlights.append(f"{j.get('company')} — {j.get('title')} ({j.get('deadline', 'Closing soon')})")
+                highlights.append(f"{j.get('company')} - {j.get('title')} ({j.get('deadline', 'Closing soon')})")
 
     urgent_html = ""
     if highlights:
         li_html = "".join(f"<li>{esc(h)}</li>" for h in highlights)
         urgent_html = f"""
         <div class="alert-box">
-          <div class="alert-title">Apply First — Priority Picks &amp; Upcoming Deadlines</div>
+          <div class="alert-title">Apply First - Priority Picks &amp; Upcoming Deadlines</div>
           <ul class="alert-list">{li_html}</ul>
         </div>
         """

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Job Radar — SessionStart Missed-Run Catch-Up Hook (Python 3 stdlib only).
+Job Radar - SessionStart Missed-Run Catch-Up Hook (Python 3 stdlib only).
 
 Runs quickly (<50ms) when a new agent session opens. Checks ~/.job-radar/state.json:
   - If no scheduled scan is overdue (or the user was already prompted once for this

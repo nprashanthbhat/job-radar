@@ -1,4 +1,4 @@
-# Job Radar — Agent Instructions (Universal: Antigravity, Claude Code, Codex, Cursor, Gemini CLI)
+# Job Radar - Agent Instructions (Universal: Antigravity, Claude Code, Codex, Cursor, Gemini CLI)
 
 This repository provides **Job Radar**, a zero-cost, LLM-agnostic verified job finder and shareable PDF generator.
 

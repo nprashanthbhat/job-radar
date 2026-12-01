@@ -3,7 +3,7 @@ name: job-radar-setup
 description: Interactive setup wizard for Job Radar (works in Antigravity, Claude Code, OpenAI Codex, Cursor, and Gemini CLI). Walks the user through choosing industry/sector, target companies, skills, degree, experience level, listing age, include/exclude keywords, preferred locations, local PDF output folder, and recurring schedule with missed-run catch-up. Use whenever a user wants to set up, configure, or update their Job Radar profile or schedule.
 ---
 
-# Job Radar — Interactive Setup Wizard (Agent-Agnostic)
+# Job Radar - Interactive Setup Wizard (Agent-Agnostic)
 
 Guide the user step by step to configure their personal **Job Radar** profile (`~/.job-radar/profile.json`), record their schedule state (`~/.job-radar/state.json`) for missed-run catch-up, and set up recurring automated scans.
 
@@ -44,7 +44,7 @@ Also ask if there are any **specific target companies or career URLs** they want
 ## Step 2: Experience, Degree, Keywords & Locations
 
 Collect any missing details concisely:
-1. **Experience Level**: `Fresher / Entry-Level (0–1 yr)`, `Early Career (1–3 yrs)`, `Mid-Level (3–5 yrs)`, or `Any`.
+1. **Experience Level**: `Fresher / Entry-Level (0-1 yr)`, `Early Career (1-3 yrs)`, `Mid-Level (3-5 yrs)`, or `Any`.
 2. **Maximum Listing Age**: `Last 30 days (1 month)`, `Last 14 days`, or `Last 7 days`.
 3. **Degree / Qualifications** (e.g., `B.Tech Biotechnology`, `B.Tech CS`, `M.Sc.`), **Include Keywords**, **Exclude Keywords** (noise like `medical coding, sales`), and **Preferred Locations / Remote**.
 
@@ -54,7 +54,7 @@ Collect any missing details concisely:
 
 1. **PDF Output Folder**: Suggest `~/Documents/JobRadar` (macOS/Linux) or `%USERPROFILE%\Documents\JobRadar` (Windows) and let the user confirm or choose another absolute path.
 2. **Schedule Cadence**: `Weekly` (e.g. Monday), `Twice Weekly` (Monday & Thursday), `Daily`, or `On-demand only (no automatic schedule)`.
-3. **Time, Day & Timezone**: Confirm the day(s) and time (24h `HH:MM`), and detect the host's IANA timezone (e.g., `Asia/Kolkata`, `America/New_York`, `Europe/London` — never an abbreviation like `IST` or raw offset).
+3. **Time, Day & Timezone**: Confirm the day(s) and time (24h `HH:MM`), and detect the host's IANA timezone (e.g., `Asia/Kolkata`, `America/New_York`, `Europe/London` - never an abbreviation like `IST` or raw offset).
 
 ---
 
@@ -63,7 +63,7 @@ Collect any missing details concisely:
 1. Write `~/.job-radar/profile.json` using the user's real absolute home path (never store profiles inside ephemeral workspaces):
    ```json
    {
-     "profile_name": "Biotech Engineer Fresher — India",
+     "profile_name": "Biotech Engineer Fresher - India",
      "sector": "biotech_life_sciences",
      "degree": "B.Tech / B.E. Biotechnology",
      "experience_level": "fresher",
@@ -93,9 +93,9 @@ Collect any missing details concisely:
 
 Check which environment you are running in:
 
-### Path A — Running in Antigravity (Native Antigravity Automations + Missed-Run Prompt Hook)
+### Path A - Running in Antigravity (Native Antigravity Automations + Missed-Run Prompt Hook)
 1. Translate the schedule into `CRON_TZ=<IANA_ZONE> <5-field-cron>` (e.g., `CRON_TZ=Asia/Kolkata 0 9 * * 1`).
-2. Choose a clean `sidecar_id` (e.g., `job-radar-weekly`) and clear `display_name` (e.g., `"Job Radar — Weekly Digest"`).
+2. Choose a clean `sidecar_id` (e.g., `job-radar-weekly`) and clear `display_name` (e.g., `"Job Radar - Weekly Digest"`).
 3. Before writing the file, briefly tell the user you are creating the **`<display_name>`** automation (avoid internal `sidecar.json` jargon).
 4. Write `~/.gemini/config/sidecars/<sidecar_id>/sidecar.json`:
    ```json
@@ -109,7 +109,7 @@ Check which environment you are running in:
        "Run a Job Radar scan by reading <job_radar_root>/skills/job-radar-scan/SKILL.md and executing its full hybrid ATS + browser verification workflow using <home>/.job-radar/profile.json. Deduplicate via <home>/.job-radar/seen_jobs.db, generate a dated PDF in output_dir, and record the run via <job_radar_root>/scripts/state_manager.py --record-run."
      ],
      "restart_policy": "always",
-     "display_name": "Job Radar — Weekly Digest",
+     "display_name": "Job Radar - Weekly Digest",
      "description": "Runs scheduled verified Job Radar scans and saves a shareable PDF digest.",
      "agent_permissions": {
        "workspace_uris": [
@@ -131,7 +131,7 @@ Check which environment you are running in:
    - **Never** edit `user_config.json` or enable the automation yourself.
 5. Tell the user **`<display_name>`** is created, link them to `[Open Automations Dashboard](sidecar://dashboard)` to enable it, mention that missed runs (when the laptop is asleep/off) will automatically prompt them once next time they open Antigravity, and offer a **one-time test run** right now to generate their first PDF and lock in verified permissions.
 
-### Path B — Running in Claude Code, OpenAI Codex, Cursor, or Another Agent
+### Path B - Running in Claude Code, OpenAI Codex, Cursor, or Another Agent
 1. Generate the OS-native schedule config (which includes built-in missed-run catch-up via macOS `launchd`, Windows Task Scheduler `-StartWhenAvailable`, or Linux `systemd` `Persistent=true`):
    ```bash
    python3 "<job_radar_root>/scripts/os_scheduler.py" \

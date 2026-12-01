@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Job Radar — Local Zero-Dependency Web Dashboard & Setup UI (Python 3 stdlib only).
+Job Radar - Local Zero-Dependency Web Dashboard & Setup UI (Python 3 stdlib only).
 
 Launches a localhost-only web interface (http://127.0.0.1:8765) so any user can
 visually configure their Job Radar profile, run fast public ATS scans, export
@@ -75,7 +75,7 @@ def detect_iana_timezone() -> str:
 
 def default_profile() -> Dict[str, Any]:
     return {
-        "profile_name": "Biotech Engineer Fresher — India",
+        "profile_name": "Biotech Engineer Fresher - India",
         "sector": "biotech_life_sciences",
         "degree": "B.Tech / B.E. Biotechnology",
         "experience_level": "fresher",
@@ -392,11 +392,11 @@ class JobRadarHandler(BaseHTTPRequestHandler):
 
             report_payload = {
                 "meta": {
-                    "kicker": "Job Radar • Verified Career Digest",
-                    "title": f"{profile.get('profile_name', 'Job Radar')} — Active Openings",
+                    "kicker": "Job Radar | Verified Career Digest",
+                    "title": f"{profile.get('profile_name', 'Job Radar')} - Active Openings",
                     "subtitle": "Generated from live public ATS endpoints matching your configured Job Radar criteria.",
                     "verified_date": today.strftime("%d %b %Y"),
-                    "freshness_window": f"{start_day.strftime('%d %b')} – {today.strftime('%d %b %Y')} (≤ {max_days} Days)",
+                    "freshness_window": f"{start_day.strftime('%d %b')} - {today.strftime('%d %b %Y')} (≤ {max_days} Days)",
                     "target_profile": f"{profile.get('degree') or 'Configured'} ({profile.get('experience_level', 'fresher')})",
                     "max_age_days": max_days,
                 },

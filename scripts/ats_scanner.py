@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Job Radar — Public ATS & JSON-LD Scanner (Zero external dependencies, Python 3 stdlib only).
+Job Radar - Public ATS & JSON-LD Scanner (Zero external dependencies, Python 3 stdlib only).
 
 Supports:
   - Workday CXS public JSON API
@@ -59,7 +59,7 @@ SENIOR_TITLE_RE = re.compile(
 )
 
 FRESHER_DISQUALIFY_EXP_RE = re.compile(
-    r"\b([3-9]|1[0-9])\s*(\+|to|-|–)\s*([4-9]|1[0-9])?\s*years?\b|\bminimum\s+([3-9]|1[0-9])\s+years?\b|\b([3-9]|1[0-9])\+\s*yrs?\b",
+    r"\b([3-9]|1[0-9])\s*(\+|to|-|-)\s*([4-9]|1[0-9])?\s*years?\b|\bminimum\s+([3-9]|1[0-9])\s+years?\b|\b([3-9]|1[0-9])\+\s*yrs?\b",
     re.IGNORECASE,
 )
 

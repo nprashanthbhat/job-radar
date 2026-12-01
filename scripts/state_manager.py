@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Job Radar — Local Schedule State & Missed-Run Catch-Up Manager (Python 3 stdlib only).
+Job Radar - Local Schedule State & Missed-Run Catch-Up Manager (Python 3 stdlib only).
 
 Tracks schedule cadence, last completed scan time, next due time, and whether
 the user has already been prompted for a missed window in ~/.job-radar/state.json.

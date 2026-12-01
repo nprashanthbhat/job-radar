@@ -1,4 +1,4 @@
-﻿# Job Radar — One-Command Installer for Windows (PowerShell)
+﻿# Job Radar - One-Command Installer for Windows (PowerShell)
 # Usage: .\install.ps1 [auto|antigravity|claude|codex|cursor|all]
 
 param(
@@ -17,7 +17,7 @@ function Copy-CleanRepo {
   } | ForEach-Object {
     Copy-Item -Path $_.FullName -Destination (Join-Path $Dest $_.Name) -Recurse -Force
   }
-  # On Windows, switch python3 -> python in hooks.json if python3 is unavailable
+  # On Windows, switch python3: python in hooks.json if python3 is unavailable
   if (-not (Get-Command python3 -ErrorAction SilentlyContinue) -and (Get-Command python -ErrorAction SilentlyContinue)) {
     foreach ($hookFile in @((Join-Path $Dest "hooks.json"), (Join-Path $Dest ".claude-plugin\hooks.json"))) {
       if (Test-Path $hookFile) {
@@ -55,7 +55,7 @@ if ($Target -in @("auto", "all", "antigravity")) {
   if ($Target -in @("antigravity", "all") -or (Test-Path (Join-Path $env:USERPROFILE ".gemini"))) {
     $Dest = Join-Path $env:USERPROFILE ".gemini\config\plugins\job-radar"
     Copy-CleanRepo -Dest $Dest
-    Write-Host "[OK] Installed for Antigravity  -> $Dest" -ForegroundColor Green
+    Write-Host "[OK] Installed for Antigravity : $Dest" -ForegroundColor Green
     $InstalledAny = $true
   }
 }
@@ -64,7 +64,7 @@ if ($Target -in @("auto", "all", "claude")) {
   if ($Target -in @("claude", "all") -or (Test-Path (Join-Path $env:USERPROFILE ".claude"))) {
     $Dest = Join-Path $env:USERPROFILE ".claude\skills"
     Install-SkillsOnly -SkillsRoot $Dest
-    Write-Host "[OK] Installed for Claude Code  -> $Dest\job-radar-{setup,scan}" -ForegroundColor Green
+    Write-Host "[OK] Installed for Claude Code : $Dest\job-radar-{setup,scan}" -ForegroundColor Green
     $InstalledAny = $true
   }
 }
@@ -73,7 +73,7 @@ if ($Target -in @("auto", "all", "codex")) {
   if ($Target -in @("codex", "all") -or (Test-Path (Join-Path $env:USERPROFILE ".codex"))) {
     $Dest = Join-Path $env:USERPROFILE ".codex\skills"
     Install-SkillsOnly -SkillsRoot $Dest
-    Write-Host "[OK] Installed for OpenAI Codex -> $Dest\job-radar-{setup,scan}" -ForegroundColor Green
+    Write-Host "[OK] Installed for OpenAI Codex: $Dest\job-radar-{setup,scan}" -ForegroundColor Green
     $InstalledAny = $true
   }
 }
@@ -82,7 +82,7 @@ if ($Target -in @("auto", "all", "cursor")) {
   if ($Target -in @("cursor", "all") -or (Test-Path (Join-Path $env:USERPROFILE ".cursor"))) {
     $Dest = Join-Path $env:USERPROFILE ".cursor\skills"
     Install-SkillsOnly -SkillsRoot $Dest
-    Write-Host "[OK] Installed for Cursor       -> $Dest\job-radar-{setup,scan}" -ForegroundColor Green
+    Write-Host "[OK] Installed for Cursor      : $Dest\job-radar-{setup,scan}" -ForegroundColor Green
     $InstalledAny = $true
   }
 }
@@ -90,7 +90,7 @@ if ($Target -in @("auto", "all", "cursor")) {
 if (-not $InstalledAny) {
   $Dest = Join-Path $env:USERPROFILE ".gemini\config\plugins\job-radar"
   Copy-CleanRepo -Dest $Dest
-  Write-Host "[OK] Installed to default Antigravity path -> $Dest" -ForegroundColor Green
+  Write-Host "[OK] Installed to default Antigravity path: $Dest" -ForegroundColor Green
   Write-Host "     Tip: You can also run: .\install.ps1 claude | codex | cursor | all"
 }
 

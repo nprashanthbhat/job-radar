@@ -1,6 +1,6 @@
-# Job Radar — Free, Automated Verified Job Finder
+# Job Radar - Free, Automated Verified Job Finder
 
-**Job Radar** is a free, open-source assistant plugin that automatically searches official company career portals for fresh, genuine job openings matching **your exact criteria**—and turns them into a clean, shareable **PDF document with clickable Apply links**.
+**Job Radar** is a free, open-source assistant plugin that automatically searches official company career portals for fresh, genuine job openings matching **your exact criteria** - and turns them into a clean, shareable **PDF document with clickable Apply links**.
 
 It works with **any major AI coding assistant** (no lock-in to one AI provider):
 - **Google Antigravity** (native plugin + built-in Automations + missed-run prompt hook)
@@ -16,7 +16,7 @@ It works with **any major AI coding assistant** (no lock-in to one AI provider):
 2. **It checks real company portals automatically** (Workday, SmartRecruiters, Greenhouse, Lever, company career pages, and verified feeds), throwing away expired links, 404 pages, and senior roles that don't match you.
 3. **It tracks what you've already seen** on your computer so every new report badges brand-new openings as **`NEW`**.
 4. **It saves a clean, clickable PDF** to a folder on your computer (like `Documents/JobRadar/Job_Openings_2026-11-30.pdf`) that you can read or forward directly to friends, classmates, or placement groups on WhatsApp/Email.
-5. **It runs on a schedule (Daily / Weekly)** at **\$0 extra cost**—no paid scraping APIs, no servers to rent, and no extra Python packages to install!
+5. **It runs on a schedule (Daily / Weekly)** at **zero charges** - no paid scraping APIs, no servers to rent, and no extra Python packages to install!
 6. **Smart Missed-Run Catch-Up:** If your laptop was shut down, asleep, or the app was closed when a scheduled scan was supposed to run, Job Radar notices the next time you open a chat and **asks once** if you'd like to run a catch-up scan.
 
 ---
@@ -30,17 +30,17 @@ You only need three free things on your computer:
    - **Check if you already have it:** Open Terminal (Mac/Linux) or PowerShell (Windows) and type `python3 --version` (Mac/Linux) or `python --version` (Windows).
    - **Don't have it?** Download the free installer from [python.org/downloads](https://www.python.org/downloads/). *(Windows users: make sure to check **"Add Python to PATH"** at the bottom of the first installer screen!)*
    - **Zero `pip install` needed:** Job Radar uses only Python's built-in standard library.
-3. **Google Chrome, Microsoft Edge, Brave, or Chromium** (almost everyone already has Chrome or Edge—Job Radar uses it silently in the background to turn the report into a clean PDF. If you don't have any of them, it still saves a clean `.html` file you can open in Safari/Firefox and Print → Save as PDF).
+3. **Google Chrome, Microsoft Edge, Brave, or Chromium** (almost everyone already has Chrome or Edge - Job Radar uses it silently in the background to turn the report into a clean PDF. If you don't have any of them, it still saves a clean `.html` file you can open in Safari/Firefox and Print, then Save as PDF).
 
 ---
 
 ## Step 1: Download & Install Job Radar
 
-Choose whichever method feels easiest for you—**Method A needs zero Git knowledge**, and **Method B takes one command**.
+Choose whichever method feels easiest for you - **Method A needs zero Git knowledge**, and **Method B takes one command**.
 
 ### Method A: Easy ZIP Download (No Git Needed!)
 1. Go to **[https://github.com/nprashanthbhat/job-radar](https://github.com/nprashanthbhat/job-radar)**.
-2. Click the green **`<> Code`** button → click **`Download ZIP`**.
+2. Click the green **`<> Code`** button, then click **`Download ZIP`**.
 3. Unzip the downloaded `job-radar-main.zip` folder anywhere (for example, in your `Downloads` folder).
 4. Run the included installer once:
    - **On Mac / Linux:** Open **Terminal**, drag the unzipped folder into Terminal after `cd `, and run:
@@ -48,7 +48,7 @@ Choose whichever method feels easiest for you—**Method A needs zero Git knowle
      cd ~/Downloads/job-radar-main
      ./install.sh
      ```
-   - **On Windows:** Open the unzipped folder, right-click empty space → **Open in Terminal** (or PowerShell), and run:
+   - **On Windows:** Open the unzipped folder, right-click empty space, then **Open in Terminal** (or PowerShell), and run:
      ```powershell
      powershell -ExecutionPolicy Bypass -File .\install.ps1
      ```
@@ -73,9 +73,9 @@ git clone https://github.com/nprashanthbhat/job-radar.git "$env:TEMP\job-radar";
 
 ## Step 2: Set Up Your Personal Job Criteria (Choose Visual UI or Chat!)
 
-You can configure Job Radar in **two equally easy ways** — pick whichever you prefer:
+You can configure Job Radar in **two equally easy ways** - pick whichever you prefer:
 
-### Option A: Visual Web Dashboard (Point & Click — Easiest!)
+### Option A: Visual Web Dashboard (Point & Click - Easiest!)
 Ask your AI assistant:
 > **`Open the Job Radar visual Web Dashboard`**
 
@@ -93,13 +93,13 @@ Open any chat in your AI app and type:
 > **`Set up my automated Job Radar profile and schedule`**
 
 The assistant will walk you through a friendly Q&A asking for:
-1. **Industry / Sector** — Pick a built-in preset (**Biotech & Life Sciences**, **Pharma & Clinical**, **Software & AI**, **Core Engineering**) or **Custom**, plus any specific dream companies you want watched.
-2. **Experience Level & Degree** — e.g., *Fresher (0–1 yr)*, *Early Career (1–3 yrs)*, *B.Tech Biotechnology*, *B.Tech CS*, *M.Sc.*, etc.
-3. **Max Listing Age** — e.g., *Last 30 days*, *Last 14 days*, or *Last 7 days*.
-4. **Keywords** — What you **want** (e.g., `bioprocess, upstream, bioinformatics`) and what to **block** (e.g., `medical coding, sales`).
-5. **Locations** — e.g., `India`, `Bengaluru, Hyderabad, Remote`, or any country/city.
-6. **Where to Save PDFs** — Defaults to `Documents/JobRadar` on your computer.
-7. **Schedule** — e.g., *Every Monday at 9:00 AM*, *Twice a week*, *Daily*, or *Manual only*.
+1. **Industry / Sector** - Pick a built-in preset (**Biotech & Life Sciences**, **Pharma & Clinical**, **Software & AI**, **Core Engineering**) or **Custom**, plus any specific dream companies you want watched.
+2. **Experience Level & Degree** - e.g., *Fresher (0-1 yr)*, *Early Career (1-3 yrs)*, *B.Tech Biotechnology*, *B.Tech CS*, *M.Sc.*, etc.
+3. **Max Listing Age** - e.g., *Last 30 days*, *Last 14 days*, or *Last 7 days*.
+4. **Keywords** - What you **want** (e.g., `bioprocess, upstream, bioinformatics`) and what to **block** (e.g., `medical coding, sales`).
+5. **Locations** - e.g., `India`, `Bengaluru, Hyderabad, Remote`, or any country/city.
+6. **Where to Save PDFs** - Defaults to `Documents/JobRadar` on your computer.
+7. **Schedule** - e.g., *Every Monday at 9:00 AM*, *Twice a week*, *Daily*, or *Manual only*.
 
 Your answers are saved safely on your own computer in `~/.job-radar/profile.json`.
 
@@ -109,7 +109,7 @@ Your answers are saved safely on your own computer in `~/.job-radar/profile.json
 
 ### If You Use Google Antigravity
 1. At the end of setup, the assistant creates your **Job Radar** scheduled automation and asks if you'd like to run a **one-time test scan** right now.
-2. **Say Yes** — it runs your first scan, saves your first clickable PDF into `Documents/JobRadar`, and automatically records the exact safe permissions needed for future unattended runs.
+2. **Say Yes** - it runs your first scan, saves your first clickable PDF into `Documents/JobRadar`, and automatically records the exact safe permissions needed for future unattended runs.
 3. Click the **Open Automations Dashboard** link shown in chat and flip your **Job Radar** automation switch to **ON**. You're done!
 
 ### If You Use Claude Code, OpenAI Codex, or Cursor
@@ -117,7 +117,7 @@ Your answers are saved safely on your own computer in `~/.job-radar/profile.json
    - **macOS:** `launchd` schedule (automatically runs on wake if your Mac was asleep)
    - **Windows:** Task Scheduler with `-StartWhenAvailable` (automatically runs after wake or boot if a run was missed)
    - **Linux:** `systemd` user timer with `Persistent=true` (automatically catches up after boot)
-2. Follow the 1-line command shown by the assistant to enable it—or simply run scans on-demand anytime in chat!
+2. Follow the 1-line command shown by the assistant to enable it - or simply run scans on-demand anytime in chat!
 
 ---
 
@@ -158,7 +158,7 @@ Nothing is sent to any third-party Job Radar server. Everything stays on your ma
 ## Troubleshooting (Common Questions)
 
 - **"Command not found: `python3`" (Windows):** Windows usually names Python `python` instead of `python3`. Re-run `.\install.ps1` (it automatically adapts hooks for Windows) or reinstall Python from [python.org](https://www.python.org/downloads/) with **"Add Python to PATH"** checked.
-- **"PDF wasn't created—I got an `.html` file instead":** Job Radar couldn't find Chrome, Edge, Brave, or Chromium on your system. You can open the `.html` file in any browser (Safari, Firefox, etc.) and press **Cmd+P / Ctrl+P → Save as PDF**, or install Chrome/Edge for automatic PDF creation.
+- **"PDF wasn't created - I got an `.html` file instead":** Job Radar couldn't find Chrome, Edge, Brave, or Chromium on your system. You can open the `.html` file in any browser (Safari, Firefox, etc.) and press **Cmd+P / Ctrl+P, then Save as PDF**, or install Chrome/Edge for automatic PDF creation.
 - **"Can I customize which companies are scanned for my whole college/team?"** Yes! Fork this repo, add companies to `templates/industry_presets.json`, and share your fork's GitHub link with your classmates or placement group.
 - **"How do I run the Python scripts manually without an AI app?"**
   ```bash

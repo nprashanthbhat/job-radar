@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Job Radar — Setup &amp; Verified Job Dashboard</title>
+<title>Job Radar - Setup &amp; Verified Job Dashboard</title>
 <style>
   :root {
     --bg: #f4f7f9;
@@ -526,19 +526,19 @@
       <div class="card-header">
         <div>
           <h2>What Kind of Jobs Are You Looking For?</h2>
-          <p>Choose your field and experience level. All settings stay private on your computer.</p>
+          <p>Choose your field and experience level. Changes save automatically on your computer.</p>
         </div>
-        <button class="btn btn-primary" onclick="saveAllSettings()">Save Settings</button>
+        <button class="btn btn-primary" onclick="goFindJobs()">Find Jobs</button>
       </div>
 
       <div class="grid-2">
         <div class="field">
           <label for="profileName">Report Title</label>
-          <input id="profileName" type="text" placeholder="e.g. Biotech Fresher Jobs — India" />
+          <input id="profileName" type="text" placeholder="e.g. Biotech Fresher Jobs - India" oninput="scheduleAutoSave()" />
         </div>
         <div class="field">
           <label for="sector">Industry</label>
-          <select id="sector" onchange="onSectorChange()"></select>
+          <select id="sector" onchange="onSectorChange(); scheduleAutoSave(true);"></select>
           <div id="sectorInfo" class="hint"></div>
         </div>
       </div>
@@ -546,15 +546,15 @@
       <div class="grid-2">
         <div class="field">
           <label for="degree">Education / Degree</label>
-          <input id="degree" type="text" placeholder="e.g. B.Tech / B.E. Biotechnology" />
+          <input id="degree" type="text" placeholder="e.g. B.Tech / B.E. Biotechnology" oninput="scheduleAutoSave()" />
         </div>
         <div class="field">
           <label>Experience Level</label>
           <div class="chip-group" id="expChips">
-            <button type="button" class="chip" data-val="fresher" onclick="selectExp('fresher')">Fresher (0–1 yr)</button>
-            <button type="button" class="chip" data-val="early" onclick="selectExp('early')">1–3 years</button>
-            <button type="button" class="chip" data-val="mid" onclick="selectExp('mid')">3–5 years</button>
-            <button type="button" class="chip" data-val="any" onclick="selectExp('any')">Any</button>
+            <button type="button" class="chip" data-val="fresher" onclick="selectExp('fresher'); scheduleAutoSave(true);">Fresher (0-1 yr)</button>
+            <button type="button" class="chip" data-val="early" onclick="selectExp('early'); scheduleAutoSave(true);">1-3 years</button>
+            <button type="button" class="chip" data-val="mid" onclick="selectExp('mid'); scheduleAutoSave(true);">3-5 years</button>
+            <button type="button" class="chip" data-val="any" onclick="selectExp('any'); scheduleAutoSave(true);">Any</button>
           </div>
         </div>
       </div>
@@ -563,18 +563,18 @@
         <div class="field">
           <label>How Recent Should Jobs Be?</label>
           <div class="slider-row">
-            <input id="maxAge" type="range" min="3" max="30" value="30" oninput="updateMaxAgeLabel()" />
+            <input id="maxAge" type="range" min="3" max="30" value="30" oninput="updateMaxAgeLabel(); scheduleAutoSave();" />
             <span id="maxAgeLabel" class="slider-val">Last 30 days</span>
           </div>
           <div class="chip-group" style="margin-top:6px;">
-            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(7)">Last 7 days</button>
-            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(14)">Last 14 days</button>
-            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(30)">Last 30 days</button>
+            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(7); scheduleAutoSave(true);">Last 7 days</button>
+            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(14); scheduleAutoSave(true);">Last 14 days</button>
+            <button type="button" class="btn btn-secondary btn-small" onclick="setMaxAge(30); scheduleAutoSave(true);">Last 30 days</button>
           </div>
         </div>
         <div class="field">
           <label for="outputDir">Folder to Save PDF Reports</label>
-          <input id="outputDir" type="text" placeholder="/Users/you/Documents/JobRadar" />
+          <input id="outputDir" type="text" placeholder="/Users/you/Documents/JobRadar" oninput="scheduleAutoSave()" />
           <div class="hint">Each PDF is saved here with today's date (e.g. <code>Job_Openings_2026-12-01.pdf</code>).</div>
         </div>
       </div>
@@ -630,8 +630,8 @@
       </div>
 
       <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
-        <button class="btn btn-secondary" onclick="switchTab('schedule')">Next: Schedule &rarr;</button>
-        <button class="btn btn-primary" onclick="saveAllSettings()">Save Settings</button>
+        <button class="btn btn-secondary" onclick="switchTab('schedule')">Set Schedule</button>
+        <button class="btn btn-primary" onclick="goFindJobs()">Find Jobs</button>
       </div>
     </div>
   </section>
@@ -660,12 +660,12 @@
       </div>
 
       <div id="scanProgress" style="display:none; padding:12px; background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:8px; margin-bottom:12px; font-size:13px;">
-        Checking company job boards now... this usually takes 15–30 seconds.
+        Checking company job boards now... this usually takes 15-30 seconds.
       </div>
 
       <div id="pdfResultBox" style="display:none; padding:12px 15px; background:var(--success-soft); border:1px solid #86efac; border-radius:8px; margin-bottom:12px; font-size:13px; color:#14532d; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <span id="pdfResultText"></span>
-        <a id="pdfOpenLink" href="#" target="_blank" class="btn btn-primary btn-small">Open PDF &rarr;</a>
+        <a id="pdfOpenLink" href="#" target="_blank" class="btn btn-primary btn-small">Open PDF</a>
       </div>
 
       <div class="field" style="max-width:420px; margin-bottom:12px;">
@@ -695,16 +695,15 @@
       <div class="card-header">
         <div>
           <h2>Automatic Schedule</h2>
-          <p>Choose how often to check for new jobs. If your computer was turned off, you'll be asked once next time you open your assistant.</p>
+          <p>Choose how often to check for new jobs. Changes save automatically.</p>
         </div>
-        <button class="btn btn-primary" onclick="saveAllSettings()">Save Schedule</button>
       </div>
 
       <div class="grid-2">
         <div>
           <div class="field">
             <label for="schedCadence">How Often</label>
-            <select id="schedCadence" onchange="refreshScheduleSnippets()">
+            <select id="schedCadence" onchange="refreshScheduleSnippets(); scheduleAutoSave(true);">
               <option value="weekly">Weekly</option>
               <option value="biweekly">Twice a Week</option>
               <option value="daily">Every Day</option>
@@ -718,11 +717,11 @@
           <div class="grid-2">
             <div class="field">
               <label for="schedTime">Time</label>
-              <input id="schedTime" type="time" value="09:00" onchange="refreshScheduleSnippets()" />
+              <input id="schedTime" type="time" value="09:00" onchange="refreshScheduleSnippets(); scheduleAutoSave(true);" />
             </div>
             <div class="field">
               <label for="schedTz">Time Zone</label>
-              <input id="schedTz" type="text" placeholder="Asia/Kolkata" onchange="refreshScheduleSnippets()" />
+              <input id="schedTz" type="text" placeholder="Asia/Kolkata" oninput="refreshScheduleSnippets(); scheduleAutoSave();" />
             </div>
           </div>
         </div>
@@ -730,7 +729,7 @@
         <div class="card" style="background:var(--surface-alt); box-shadow:none; margin-bottom:0;">
           <h3 style="margin:0 0 10px; font-size:14px;">Schedule Summary</h3>
           <div style="font-size:13px; display:grid; gap:8px;">
-            <div><strong>Status:</strong> <span id="stEnabled" class="badge badge-info">—</span></div>
+            <div><strong>Status:</strong> <span id="stEnabled" class="badge badge-info"> - </span></div>
             <div><strong>Last Checked:</strong> <span id="stLastRun">Not run yet</span></div>
             <div><strong>Next Check:</strong> <span id="stNextDue">Not scheduled</span></div>
             <div><strong>If Computer Was Off:</strong> <span class="badge badge-ok">Ask once next time</span></div>
@@ -778,7 +777,7 @@
       <div class="card-header">
         <div>
           <h2>Your Saved Job Reports</h2>
-          <p>Saved in <code id="reportsDirLabel">~/Documents/JobRadar</code> — click any file to view or share it.</p>
+          <p>Saved in <code id="reportsDirLabel">~/Documents/JobRadar</code> - click any file to view or share it.</p>
         </div>
         <button class="btn btn-secondary btn-small" onclick="loadBootstrap()">Refresh</button>
       </div>
@@ -811,7 +810,7 @@ function showToast(msg) {
 }
 
 function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard!")).catch(() => showToast("Copy failed — select and copy manually."));
+  navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard!")).catch(() => showToast("Copy failed - select and copy manually."));
 }
 
 function switchTab(name) {
@@ -857,6 +856,7 @@ function handleTagKey(e, type) {
       if (!arr.includes(val)) arr.push(val);
       renderTagBox(type);
       document.getElementById(type === "include" ? "includeInput" : "excludeInput").focus();
+      scheduleAutoSave(true);
     }
   } else if (e.key === "Backspace" && !e.target.value) {
     const arr = type === "include" ? includeTags : excludeTags;
@@ -864,6 +864,7 @@ function handleTagKey(e, type) {
       arr.pop();
       renderTagBox(type);
       document.getElementById(type === "include" ? "includeInput" : "excludeInput").focus();
+      scheduleAutoSave(true);
     }
   }
 }
@@ -872,6 +873,7 @@ function removeTag(type, idx) {
   const arr = type === "include" ? includeTags : excludeTags;
   arr.splice(idx, 1);
   renderTagBox(type);
+  scheduleAutoSave(true);
 }
 
 function renderLocations() {
@@ -885,6 +887,7 @@ function toggleLoc(loc) {
   if (selectedLocs.has(loc)) selectedLocs.delete(loc);
   else selectedLocs.add(loc);
   renderLocations();
+  scheduleAutoSave(true);
 }
 
 function addCustomLocation() {
@@ -894,6 +897,7 @@ function addCustomLocation() {
   selectedLocs.add(val);
   inp.value = "";
   renderLocations();
+  scheduleAutoSave(true);
 }
 
 function selectExp(val) {
@@ -919,7 +923,7 @@ function renderCustomTargets() {
   }
   el.innerHTML = customTargets.map((t, i) => `
     <div class="custom-item">
-      <div><strong>${escHtml(t.company)}</strong> — <a href="${escHtml(t.url)}" target="_blank">${escHtml(t.url)}</a></div>
+      <div><strong>${escHtml(t.company)}</strong> - <a href="${escHtml(t.url)}" target="_blank">${escHtml(t.url)}</a></div>
       <button type="button" class="btn btn-secondary btn-small" onclick="removeCustomTarget(${i})">Remove</button>
     </div>
   `).join("");
@@ -928,16 +932,18 @@ function renderCustomTargets() {
 function addCustomTarget() {
   const name = document.getElementById("customCompName").value.trim();
   const url = document.getElementById("customCompUrl").value.trim();
-  if (!name || !url) { showToast("Enter both a company name and URL."); return; }
+  if (!name || !url) { showToast("Enter both a company name and link."); return; }
   customTargets.push({ company: name, url, notes: "User-added via Dashboard" });
   document.getElementById("customCompName").value = "";
   document.getElementById("customCompUrl").value = "";
   renderCustomTargets();
+  scheduleAutoSave(true);
 }
 
 function removeCustomTarget(i) {
   customTargets.splice(i, 1);
   renderCustomTargets();
+  scheduleAutoSave(true);
 }
 
 function renderDays() {
@@ -954,6 +960,7 @@ function toggleDay(d) {
   }
   renderDays();
   refreshScheduleSnippets();
+  scheduleAutoSave(true);
 }
 
 function onSectorChange() {
@@ -968,7 +975,7 @@ function onSectorChange() {
 function applyStarter(kind) {
   const presets = {
     biotech_fresher: {
-      name: "Biotech Engineer Fresher — India",
+      name: "Biotech Engineer Fresher - India",
       sector: "biotech_life_sciences",
       degree: "B.Tech / B.E. Biotechnology",
       exp: "fresher",
@@ -978,7 +985,7 @@ function applyStarter(kind) {
       exc: ["medical coding", "sales"]
     },
     pharma_fresher: {
-      name: "Pharma & Clinical Fresher — India",
+      name: "Pharma & Clinical Fresher - India",
       sector: "pharma_clinical",
       degree: "B.Pharm / M.Pharm / B.Tech Biotech",
       exp: "fresher",
@@ -1022,7 +1029,8 @@ function applyStarter(kind) {
   renderTagBox("include");
   renderTagBox("exclude");
   onSectorChange();
-  showToast(`Loaded "${p.name}" preset — click Save Profile to apply.`);
+  scheduleAutoSave(true);
+  showToast(`Loaded "${p.name}" template.`);
 }
 
 function collectPayload() {
@@ -1060,17 +1068,40 @@ function collectPayload() {
   };
 }
 
-async function saveAllSettings() {
+let autoSaveTimer = null;
+function scheduleAutoSave(immediate = false) {
+  const pill = document.getElementById("pillProfile");
+  if (pill) pill.textContent = "Saving...";
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    saveAllSettings(true);
+  }, immediate ? 80 : 450);
+}
+
+async function saveAllSettings(silent = false) {
   try {
     const payload = collectPayload();
     const res = await api("/api/profile", "POST", payload);
-    showToast("Saved profile & schedule!");
-    await loadBootstrap();
+    const pill = document.getElementById("pillProfile");
+    if (pill) pill.textContent = "All changes saved";
+    if (res && res.state) {
+      document.getElementById("stEnabled").textContent = res.state.enabled ? "Active" : "Manual Only";
+      document.getElementById("stNextDue").textContent = res.state.next_due_at || "Not scheduled";
+    }
     refreshScheduleSnippets();
     refreshOsSchedule();
+    if (!silent) showToast("All changes saved.");
   } catch (err) {
-    showToast("Save error: " + err.message);
+    const pill = document.getElementById("pillProfile");
+    if (pill) pill.textContent = "Could not save";
+    showToast("Could not save: " + err.message);
   }
+}
+
+async function goFindJobs() {
+  await saveAllSettings(true);
+  switchTab("scan");
+  runFastScan();
 }
 
 function refreshScheduleSnippets() {
@@ -1163,9 +1194,9 @@ function renderScanResults() {
           <div>
             <div class="job-company">${escHtml(j.company)}</div>
             <div class="job-title">${escHtml(j.title)} ${j.req_id ? `<span class="badge badge-info">ID ${escHtml(j.req_id)}</span>` : ""}</div>
-            <div class="job-meta">${escHtml(j.location)} &bull; Posted: ${escHtml(j.posted_date)}</div>
+            <div class="job-meta">${escHtml(j.location)} | Posted: ${escHtml(j.posted_date)}</div>
           </div>
-          <a href="${escHtml(j.apply_url)}" target="_blank" class="btn btn-primary btn-small">View &amp; Apply &rarr;</a>
+          <a href="${escHtml(j.apply_url)}" target="_blank" class="btn btn-primary btn-small">View &amp; Apply</a>
         </div>
         ${j.description_preview ? `<div class="job-desc">${escHtml(j.description_preview.slice(0, 280))}...</div>` : ""}
       </div>
@@ -1182,7 +1213,7 @@ function renderScanResults() {
             <div class="job-title">${escHtml(l.title)}</div>
             <div class="job-meta">Posted: ${escHtml(l.posted_date)}</div>
           </div>
-          <a href="${escHtml(l.reference_url)}" target="_blank" class="btn btn-secondary btn-small">View Post &rarr;</a>
+          <a href="${escHtml(l.reference_url)}" target="_blank" class="btn btn-secondary btn-small">View Post</a>
         </div>
         ${l.excerpt ? `<div class="job-desc">${escHtml(l.excerpt)}</div>` : ""}
       </div>
@@ -1239,7 +1270,7 @@ function renderReports(reports) {
             <td><strong>${escHtml(r.name)}</strong></td>
             <td>${escHtml(r.modified)}</td>
             <td>${escHtml(r.size_human)}</td>
-            <td><a class="btn btn-primary btn-small" href="/api/reports/open?name=${encodeURIComponent(r.name)}" target="_blank">Open &rarr;</a></td>
+            <td><a class="btn btn-primary btn-small" href="/api/reports/open?name=${encodeURIComponent(r.name)}" target="_blank">Open</a></td>
           </tr>
         `).join("")}
       </tbody>
@@ -1252,8 +1283,8 @@ async function loadBootstrap() {
 
   // Header status pills
   document.getElementById("pillProfile").textContent = BOOT.profile_exists
-    ? `Saved: ${BOOT.profile.profile_name || "Ready"}`
-    : "Not Set Up Yet";
+    ? "All changes saved"
+    : "Ready to customize";
   document.getElementById("pillPdf").textContent = BOOT.system.browser_found
     ? "PDF Export: Ready"
     : "PDF Export: Print via Browser";

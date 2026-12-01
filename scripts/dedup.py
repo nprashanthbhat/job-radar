@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Job Radar — Local SQLite Deduplication Tracker (Python 3 stdlib only).
+Job Radar - Local SQLite Deduplication Tracker (Python 3 stdlib only).
 
 Tracks previously seen job openings in ~/.job-radar/seen_jobs.db so scheduled
 runs can badge brand-new roles ("NEW") versus returning openings.
@@ -141,7 +141,7 @@ def main() -> int:
     out_path = Path(args.output).expanduser() if args.output else in_path
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Dedup complete: {totals['new']} NEW, {totals['returning']} returning -> {out_path}")
+    print(f"Dedup complete: {totals['new']} NEW, {totals['returning']} returning saved to {out_path}")
     return 0
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Job Radar — Cross-Platform OS Scheduler Generator (Python 3 stdlib only).
+Job Radar - Cross-Platform OS Scheduler Generator (Python 3 stdlib only).
 
 For users running Claude Code, OpenAI Codex CLI, Cursor, Gemini CLI, or standalone
 Python (without Antigravity Automations), generates OS-native schedules with
@@ -102,7 +102,7 @@ def generate_windows_ps1(plugin_dir: Path, cadence: str, days: list[str], time_s
         win_days = ",".join(DAY_TO_WINDOWS.get(d.upper(), "Monday") for d in days)
         trigger = f'$Trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek {win_days} -At "{time_str}"'
 
-    return f"""# Job Radar — Windows Task Scheduler Setup (includes missed-run catch-up via -StartWhenAvailable)
+    return f"""# Job Radar - Windows Task Scheduler Setup (includes missed-run catch-up via -StartWhenAvailable)
 $Action = New-ScheduledTaskAction -Execute "{exe}" -Argument '{arg_str}'
 {trigger}
 $Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries

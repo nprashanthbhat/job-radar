@@ -3,7 +3,7 @@ name: job-radar-scan
 description: Hybrid verified job scanner and shareable PDF generator for Job Radar (works in Antigravity, Claude Code, OpenAI Codex, Cursor, and Gemini CLI). Runs fast Python public ATS API scripts, verifies non-API portals and aggregator leads via browser/web tools, deduplicates against local SQLite history to badge NEW openings, records completion for missed-run tracking, and exports a clean clickable PDF.
 ---
 
-# Job Radar — Hybrid Scan, Verify & PDF Report Workflow
+# Job Radar - Hybrid Scan, Verify & PDF Report Workflow
 
 Execute this workflow whenever the user asks to run a Job Radar scan (including catch-up scans) or when triggered by a scheduled Automation.
 
@@ -40,7 +40,7 @@ python3 "<job_radar_root>/scripts/ats_scanner.py" \
 
 Inspect `<home>/.job-radar/tmp/ats_raw.json`:
 - `ats_matches`: already fetched from official ATS APIs (still review eligibility text for exact fit vs. caveats).
-- `aggregator_leads`: leads from feeds like BioTecNika — **NEVER include blindly**; verify every promising lead's outbound official company apply URL live!
+- `aggregator_leads`: leads from feeds like BioTecNika - **NEVER include blindly**; verify every promising lead's outbound official company apply URL live!
 - `ats_audited_zero`: official ATS portals that cleanly returned 0 matching fresh roles (keep for the Audit section).
 - `browser_fallback_targets`: official company portals that require live browser/web verification.
 
@@ -49,7 +49,7 @@ Inspect `<home>/.job-radar/tmp/ats_raw.json`:
 ## Step 3: Hybrid Live Verification & Discovery
 
 Verify `browser_fallback_targets` and promising `aggregator_leads` using whatever browser or web-inspection capability is available in your active agent runtime:
-- **In Antigravity:** delegate live portal verification to the `browser` subagent (`Model: "flash"` by default; batch across 2–3 parallel subagents for speed) and verify all claims against `BROWSER_HOST_FACTS`.
+- **In Antigravity:** delegate live portal verification to the `browser` subagent (`Model: "flash"` by default; batch across 2-3 parallel subagents for speed) and verify all claims against `BROWSER_HOST_FACTS`.
 - **In Claude Code / Codex / Cursor / other agents:** use available web fetch, Playwright/browser MCP tools, or `python3 <job_radar_root>/scripts/ats_scanner.py --verify-url "<url>"` to confirm live HTTP 200 status and `JobPosting` JSON-LD `datePosted`.
 
 Strict quality bar for EVERY included opening:
@@ -67,11 +67,11 @@ Write the merged, verified report JSON to `<home>/.job-radar/tmp/verified_report
 ```json
 {
   "meta": {
-    "kicker": "Job Radar • Verified Career Digest",
-    "title": "<Profile Title> — Active Job Openings",
+    "kicker": "Job Radar | Verified Career Digest",
+    "title": "<Profile Title> - Active Job Openings",
     "subtitle": "Curated & directly verified active roles matching your configured criteria.",
     "verified_date": "DD Mon YYYY",
-    "freshness_window": "Last N Days (Start – End)",
+    "freshness_window": "Last N Days (Start - End)",
     "target_profile": "<Degree & Experience Level>",
     "max_age_days": 30
   },
@@ -113,7 +113,7 @@ Write the merged, verified report JSON to `<home>/.job-radar/tmp/verified_report
   ],
   "audit": {
     "zero_match_portals": ["Company A", "Company B"],
-    "screened_out": ["Company X Role — official link returned 404 (closed)"],
+    "screened_out": ["Company X Role - official link returned 404 (closed)"],
     "tips": ["Actionable sector tip"]
   }
 }

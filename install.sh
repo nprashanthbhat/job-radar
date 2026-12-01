@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Job Radar — One-Command Installer for macOS & Linux
+# Job Radar - One-Command Installer for macOS & Linux
 # Automatically installs into Antigravity, Claude Code, Codex, and/or Cursor.
 
 set -euo pipefail
@@ -64,7 +64,7 @@ INSTALLED_ANY=0
 if [ "$TARGET" = "auto" ] || [ "$TARGET" = "all" ] || [ "$TARGET" = "antigravity" ]; then
   if [ "$TARGET" = "antigravity" ] || [ "$TARGET" = "all" ] || [ -d "$HOME/.gemini" ]; then
     install_copy "$HOME/.gemini/config/plugins/job-radar"
-    echo "[OK] Installed for Antigravity  -> $HOME/.gemini/config/plugins/job-radar"
+    echo "[OK] Installed for Antigravity : $HOME/.gemini/config/plugins/job-radar"
     INSTALLED_ANY=1
   fi
 fi
@@ -72,7 +72,7 @@ fi
 if [ "$TARGET" = "auto" ] || [ "$TARGET" = "all" ] || [ "$TARGET" = "claude" ]; then
   if [ "$TARGET" = "claude" ] || [ "$TARGET" = "all" ] || [ -d "$HOME/.claude" ]; then
     install_skills_only "$HOME/.claude/skills"
-    echo "[OK] Installed for Claude Code  -> $HOME/.claude/skills/job-radar-{setup,scan}"
+    echo "[OK] Installed for Claude Code : $HOME/.claude/skills/job-radar-{setup,scan}"
     INSTALLED_ANY=1
   fi
 fi
@@ -80,7 +80,7 @@ fi
 if [ "$TARGET" = "auto" ] || [ "$TARGET" = "all" ] || [ "$TARGET" = "codex" ]; then
   if [ "$TARGET" = "codex" ] || [ "$TARGET" = "all" ] || [ -d "$HOME/.codex" ]; then
     install_skills_only "$HOME/.codex/skills"
-    echo "[OK] Installed for OpenAI Codex -> $HOME/.codex/skills/job-radar-{setup,scan}"
+    echo "[OK] Installed for OpenAI Codex: $HOME/.codex/skills/job-radar-{setup,scan}"
     INSTALLED_ANY=1
   fi
 fi
@@ -88,7 +88,7 @@ fi
 if [ "$TARGET" = "auto" ] || [ "$TARGET" = "all" ] || [ "$TARGET" = "cursor" ]; then
   if [ "$TARGET" = "cursor" ] || [ "$TARGET" = "all" ] || [ -d "$HOME/.cursor" ]; then
     install_skills_only "$HOME/.cursor/skills"
-    echo "[OK] Installed for Cursor       -> $HOME/.cursor/skills/job-radar-{setup,scan}"
+    echo "[OK] Installed for Cursor      : $HOME/.cursor/skills/job-radar-{setup,scan}"
     INSTALLED_ANY=1
   fi
 fi
