@@ -235,22 +235,27 @@
       ]
     },
     "core_engineering": {
-      "label": "Core Engineering, Hardware & Industrial",
+      "label": "Core, Chemical & Industrial Engineering",
       "default_keywords": [
         "graduate engineer trainee",
+        "chemical engineering",
+        "process engineer",
         "mechanical",
         "electrical",
-        "chemical",
-        "process engineer",
         "validation",
         "automation",
-        "embedded"
+        "production"
       ],
       "ats_sources": [
         {
           "company": "Bosch",
           "type": "smartrecruiters",
           "company_slug": "BoschGroup"
+        },
+        {
+          "company": "Reliance Life Sciences",
+          "type": "rellife",
+          "url": "https://careers.rellife.com/frmJobSearch.aspx"
         },
         {
           "company": "Sartorius",
@@ -264,6 +269,24 @@
           "type": "phenom",
           "base_url": "https://jobs.danaher.com",
           "max_pages": 3
+        },
+        {
+          "company": "Thermo Fisher Scientific",
+          "type": "phenom",
+          "base_url": "https://jobs.thermofisher.com",
+          "max_pages": 3
+        },
+        {
+          "company": "ALS Global",
+          "type": "workday",
+          "base_url": "https://alsglobal.wd103.myworkdayjobs.com",
+          "tenant": "alsglobal",
+          "site": "External"
+        },
+        {
+          "company": "Eurofins",
+          "type": "smartrecruiters",
+          "company_slug": "Eurofins"
         }
       ],
       "browser_targets": [
@@ -285,7 +308,7 @@
       ]
     },
     "custom": {
-      "label": "Custom Industry / User-Defined Companies",
+      "label": "All / Other Industry (Searches All Built-in Boards + Your Companies)",
       "default_keywords": [],
       "ats_sources": [],
       "browser_targets": []

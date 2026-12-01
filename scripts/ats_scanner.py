@@ -51,17 +51,36 @@ CITY_ALIASES: Dict[str, List[str]] = {
     "mumbai": ["mumbai", "navi mumbai", "thane", "maharashtra", "dalc"],
     "navi mumbai": ["navi mumbai", "mumbai", "dalc"],
     "delhi ncr": ["delhi", "new delhi", "gurugram", "gurgaon", "noida", "faridabad", "manesar", "ncr"],
+    "noida": ["noida", "greater noida", "delhi", "ncr"],
+    "gurugram": ["gurugram", "gurgaon", "manesar", "ncr"],
     "hyderabad": ["hyderabad", "secunderabad", "telangana", "jadcherla"],
     "chennai": ["chennai", "tamil nadu"],
     "pune": ["pune", "maharashtra"],
+    "kolkata": ["kolkata", "calcutta", "west bengal", "howrah", "salt lake"],
+    "ahmedabad": ["ahmedabad", "gandhinagar", "gujarat"],
+    "vadodara": ["vadodara", "baroda", "gujarat"],
+    "surat": ["surat", "gujarat"],
+    "indore": ["indore", "pithampur", "madhya pradesh"],
+    "kochi": ["kochi", "cochin", "ernakulam", "kerala"],
+    "coimbatore": ["coimbatore", "tamil nadu"],
+    "jaipur": ["jaipur", "rajasthan"],
+    "chandigarh": ["chandigarh", "mohali", "panchkula"],
+    "visakhapatnam": ["visakhapatnam", "vizag", "andhra pradesh"],
+    "nagpur": ["nagpur", "maharashtra"],
+    "lucknow": ["lucknow", "uttar pradesh"],
+    "bhubaneswar": ["bhubaneswar", "odisha"],
+    "thiruvananthapuram": ["thiruvananthapuram", "trivandrum", "kerala"],
     "india": [
         "india", "bengaluru", "bangalore", "hyderabad", "mumbai", "navi mumbai", "dalc",
         "pune", "chennai", "delhi", "gurgaon", "gurugram", "noida", "manesar",
-        "kolkata", "ahmedabad", "indore", "pithampur", "jadcherla", "kochi", "vadodara",
+        "kolkata", "calcutta", "ahmedabad", "vadodara", "surat", "indore", "pithampur",
+        "jadcherla", "kochi", "coimbatore", "jaipur", "chandigarh", "visakhapatnam",
+        "nagpur", "lucknow", "bhubaneswar", "thiruvananthapuram", "gujarat", "maharashtra",
     ],
     "pan-india": [
         "india", "bengaluru", "bangalore", "hyderabad", "mumbai", "navi mumbai", "dalc",
-        "pune", "chennai", "delhi", "gurgaon", "gurugram", "noida", "kolkata", "ahmedabad",
+        "pune", "chennai", "delhi", "gurgaon", "gurugram", "noida", "kolkata",
+        "ahmedabad", "vadodara", "indore", "kochi", "coimbatore",
     ],
     "remote": ["remote", "work from home", "wfh", "anywhere"],
 }
@@ -457,9 +476,21 @@ def evaluate_match(
         return False, "", 0, "", "", "Requires Master's/PhD/MD only"
 
     # 5. Keyword relevance (separate title match vs core body match; guard generic industry words!)
-    title_hits = [k for k in include_kw if k in title_low]
-    specific_body_hits = [k for k in include_kw if k in core_low and k not in GENERIC_INDUSTRY_WORDS]
-    generic_body_hits = [k for k in include_kw if k in core_low and k in GENERIC_INDUSTRY_WORDS]
+    def kw_variants(k: str) -> List[str]:
+        out = [k]
+        if k.endswith(" engineering"):
+            stem = k[:-len(" engineering")].strip()
+            out.append(f"{stem} engineer")
+            if len(stem) >= 4:
+                out.append(stem)
+        elif k.endswith(" engineer"):
+            stem = k[:-len(" engineer")].strip()
+            out.append(f"{stem} engineering")
+        return out
+
+    title_hits = [k for k in include_kw if any(v in title_low for v in kw_variants(k))]
+    specific_body_hits = [k for k in include_kw if k not in GENERIC_INDUSTRY_WORDS and any(v in core_low for v in kw_variants(k))]
+    generic_body_hits = [k for k in include_kw if k in GENERIC_INDUSTRY_WORDS and k in core_low]
 
     if include_kw:
         if title_hits:
@@ -494,15 +525,16 @@ def evaluate_match(
 
 
 def get_country_hint(locations: List[str]) -> str:
+    indian_cities = set(CITY_ALIASES.get("india", [])) | set(CITY_ALIASES.keys()) - {"remote"}
     for loc in locations:
         low = loc.strip().lower()
-        if low in ("india", "pan-india", "bengaluru", "bangalore", "hyderabad", "mumbai", "navi mumbai", "pune", "chennai", "delhi ncr"):
+        if low in indian_cities:
             return "India"
         if low in ("united states", "usa", "us"):
             return "United States"
         if low in ("united kingdom", "uk", "london"):
             return "United Kingdom"
-        if low in ("singapore", "germany", "canada", "australia"):
+        if low in ("singapore", "germany", "canada", "australia", "dubai", "uae"):
             return loc.strip()
     return ""
 
@@ -1188,10 +1220,29 @@ def main() -> int:
     presets = json.loads(Path(args.presets).read_text(encoding="utf-8"))
 
     sector_key = profile.get("sector", "custom")
-    sector_data = (presets.get("sectors") or {}).get(sector_key, {})
+    all_sectors = presets.get("sectors") or {}
+    sector_data = all_sectors.get(sector_key, {})
 
     ats_sources = list(sector_data.get("ats_sources") or []) + list(profile.get("custom_ats_sources") or [])
     browser_targets = list(sector_data.get("browser_targets") or []) + list(profile.get("custom_browser_targets") or [])
+
+    # Never scan 0 sites: if 'all' or 'custom' has no direct ATS sources, pool all unique built-in portals
+    if not ats_sources:
+        seen_src = set()
+        for sk, sdata in all_sectors.items():
+            for src in sdata.get("ats_sources") or []:
+                key = (src.get("type"), src.get("company"))
+                if key not in seen_src:
+                    seen_src.add(key)
+                    ats_sources.append(src)
+    if not browser_targets:
+        seen_bt = set()
+        for sk, sdata in all_sectors.items():
+            for bt in sdata.get("browser_targets") or []:
+                key = bt.get("company")
+                if key not in seen_bt:
+                    seen_bt.add(key)
+                    browser_targets.append(bt)
 
     today = dt.date.today()
     ats_matches: List[Dict[str, Any]] = []

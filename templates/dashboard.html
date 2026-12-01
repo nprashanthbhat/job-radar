@@ -475,6 +475,47 @@
     color: #134e4a;
     margin-top: 12px;
   }
+
+  .ac-wrap { position: relative; }
+  .ac-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 40;
+    display: none;
+  }
+  .ac-menu.open { display: block; }
+  .ac-item {
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .ac-item:last-child { border-bottom: none; }
+  .ac-item:hover { background: var(--primary-soft); color: var(--primary); }
+  .ac-sub { font-size: 11px; color: var(--muted); }
+  .suggest-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
+  .suggest-chip {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px dashed var(--border);
+    background: var(--surface-alt);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .suggest-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
 </style>
 </head>
 <body>
@@ -546,7 +587,7 @@
       <div class="grid-2">
         <div class="field">
           <label for="degree">Education / Degree</label>
-          <input id="degree" type="text" placeholder="e.g. B.Tech / B.E. Biotechnology" oninput="scheduleAutoSave()" />
+          <input id="degree" type="text" placeholder="e.g. B.Tech / B.E. Biotechnology" oninput="scheduleAutoSave(); renderRelatedSkillChips();" />
         </div>
         <div class="field">
           <label>Experience Level</label>
@@ -591,9 +632,13 @@
       <div class="grid-2">
         <div class="field">
           <label>Skills &amp; Keywords to Match</label>
-          <div class="tag-box" id="includeBox" onclick="document.getElementById('includeInput').focus()">
-            <input id="includeInput" class="tag-input" type="text" placeholder="Type skill & press Enter..." onkeydown="handleTagKey(event, 'include')" />
+          <div class="ac-wrap">
+            <div class="tag-box" id="includeBox" onclick="document.getElementById('includeInput').focus()">
+              <input id="includeInput" class="tag-input" type="text" autocomplete="off" placeholder="Start typing a skill or role..." oninput="showSkillSuggestions(this.value)" onfocus="showSkillSuggestions(this.value)" onblur="setTimeout(hideSkillSuggestions, 160)" onkeydown="handleTagKey(event, 'include')" />
+            </div>
+            <div id="includeSuggest" class="ac-menu"></div>
           </div>
+          <div id="relatedSkillsBar" class="suggest-bar"></div>
         </div>
         <div class="field">
           <label>Words to Avoid</label>
@@ -606,8 +651,11 @@
       <div class="field">
         <label>Preferred Locations</label>
         <div class="chip-group" id="locationChips" style="margin-bottom:8px;"></div>
-        <div style="display:flex; gap:8px; max-width:380px;">
-          <input id="customLocInput" type="text" placeholder="Add another city or country (e.g. Singapore, UK)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomLocation();}" />
+        <div style="display:flex; gap:8px; max-width:420px;">
+          <div class="ac-wrap" style="flex:1;">
+            <input id="customLocInput" type="text" autocomplete="off" placeholder="Search city or country (e.g. Kolkata, Ahmedabad, UK)..." oninput="showCitySuggestions(this.value)" onfocus="showCitySuggestions(this.value)" onblur="setTimeout(hideCitySuggestions, 160)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomLocation();}" />
+            <div id="locSuggest" class="ac-menu"></div>
+          </div>
           <button type="button" class="btn btn-secondary" onclick="addCustomLocation()">Add</button>
         </div>
       </div>
@@ -843,16 +891,183 @@ async function api(path, method = "GET", body = null) {
   return data;
 }
 
+const SKILL_SUGGESTIONS = [
+  // Chemical & Process Engineering
+  "chemical engineering", "chemical engineer", "process engineer", "chemical process", "petrochemical",
+  "polymer engineering", "plant operations", "production engineer", "refinery", "process safety",
+  "hse", "ehs", "environmental engineering", "water treatment", "materials science", "formulation",
+  // Biotech & Life Sciences
+  "biotechnology", "bioprocess", "upstream", "downstream", "fermentation", "biologics",
+  "molecular biology", "microbiology", "biochemistry", "bioinformatics", "genomics", "cell culture",
+  "protein purification", "chromatography", "flow cytometer", "biomedical engineering",
+  // Pharma & Clinical
+  "quality assurance", "quality control", "analytical chemistry", "clinical research", "pharmacovigilance",
+  "safety reporting", "regulatory affairs", "gmp", "glp", "validation", "medical writing",
+  // Core Engineering
+  "graduate engineer trainee", "mechanical engineering", "electrical engineering", "electronics",
+  "embedded systems", "vlsi", "automation", "plc scada", "instrumentation", "cad", "solidworks",
+  "manufacturing", "industrial engineering", "civil engineering", "structural engineering",
+  "aerospace", "robotics", "mechatronics", "supply chain", "operations",
+  // Software, Data & AI
+  "software engineer", "python", "java", "javascript", "typescript", "react", "node.js",
+  "backend", "frontend", "full stack", "data analyst", "data engineer", "data science",
+  "machine learning", "artificial intelligence", "sql", "power bi", "cloud engineer", "devops",
+  "cybersecurity", "qa testing", "product manager", "ui ux design",
+  // Business & Other
+  "business analyst", "finance", "consulting", "research associate", "project coordinator"
+];
+
+const RELATED_SKILL_MAP = {
+  "chemical": ["process engineer", "chemical process", "plant operations", "production engineer", "quality control", "graduate engineer trainee"],
+  "biotech": ["bioprocess", "upstream", "downstream", "molecular biology", "microbiology", "bioinformatics"],
+  "pharma": ["quality assurance", "quality control", "clinical research", "pharmacovigilance", "regulatory affairs"],
+  "mechanical": ["graduate engineer trainee", "manufacturing", "cad", "automation", "production engineer"],
+  "electrical": ["graduate engineer trainee", "automation", "embedded systems", "instrumentation", "plc scada"],
+  "software": ["python", "backend", "full stack", "java", "react", "sql"],
+  "data": ["python", "sql", "data analyst", "machine learning", "power bi"]
+};
+
+const CITY_SUGGESTIONS = [
+  { name: "India", sub: "All India" },
+  { name: "Remote", sub: "Work from anywhere" },
+  { name: "Bengaluru", sub: "Karnataka" },
+  { name: "Hyderabad", sub: "Telangana" },
+  { name: "Mumbai", sub: "Maharashtra" },
+  { name: "Navi Mumbai", sub: "Maharashtra" },
+  { name: "Pune", sub: "Maharashtra" },
+  { name: "Chennai", sub: "Tamil Nadu" },
+  { name: "Kolkata", sub: "West Bengal" },
+  { name: "Delhi NCR", sub: "Delhi / Gurugram / Noida" },
+  { name: "Gurugram", sub: "Haryana" },
+  { name: "Noida", sub: "Uttar Pradesh" },
+  { name: "Ahmedabad", sub: "Gujarat" },
+  { name: "Vadodara", sub: "Gujarat" },
+  { name: "Surat", sub: "Gujarat" },
+  { name: "Ankleshwar", sub: "Gujarat" },
+  { name: "Indore", sub: "Madhya Pradesh" },
+  { name: "Kochi", sub: "Kerala" },
+  { name: "Thiruvananthapuram", sub: "Kerala" },
+  { name: "Coimbatore", sub: "Tamil Nadu" },
+  { name: "Jaipur", sub: "Rajasthan" },
+  { name: "Chandigarh", sub: "Punjab / Haryana" },
+  { name: "Visakhapatnam", sub: "Andhra Pradesh" },
+  { name: "Nagpur", sub: "Maharashtra" },
+  { name: "Lucknow", sub: "Uttar Pradesh" },
+  { name: "Bhubaneswar", sub: "Odisha" },
+  { name: "Mysuru", sub: "Karnataka" },
+  { name: "Mangaluru", sub: "Karnataka" },
+  { name: "Guwahati", sub: "Assam" },
+  { name: "Bhopal", sub: "Madhya Pradesh" },
+  { name: "Patna", sub: "Bihar" },
+  { name: "Ranchi", sub: "Jharkhand" },
+  { name: "Dehradun", sub: "Uttarakhand" },
+  { name: "Nashik", sub: "Maharashtra" },
+  { name: "Goa", sub: "Goa" },
+  { name: "Singapore", sub: "International" },
+  { name: "Dubai", sub: "UAE" },
+  { name: "United Kingdom", sub: "International" },
+  { name: "Germany", sub: "International" },
+  { name: "United States", sub: "International" },
+  { name: "Canada", sub: "International" },
+  { name: "Australia", sub: "International" }
+];
+
 function renderTagBox(type) {
   const tags = type === "include" ? includeTags : excludeTags;
   const box = document.getElementById(type === "include" ? "includeBox" : "excludeBox");
   const inputId = type === "include" ? "includeInput" : "excludeInput";
-  const placeholder = type === "include" ? "Type skill & press Enter..." : "e.g. medical coding, sales...";
+  const placeholder = type === "include" ? "Start typing a skill or role..." : "e.g. medical coding, sales...";
   const cls = type === "exclude" ? "tag-item exclude" : "tag-item";
+  const acAttrs = type === "include"
+    ? `autocomplete="off" oninput="showSkillSuggestions(this.value)" onfocus="showSkillSuggestions(this.value)" onblur="setTimeout(hideSkillSuggestions, 160)"`
+    : "";
 
   box.innerHTML = tags.map((t, i) => `
     <span class="${cls}">${escHtml(t)} <button type="button" class="tag-remove" onclick="removeTag('${type}', ${i})">&times;</button></span>
-  `).join("") + `<input id="${inputId}" class="tag-input" type="text" placeholder="${placeholder}" onkeydown="handleTagKey(event, '${type}')" />`;
+  `).join("") + `<input id="${inputId}" class="tag-input" type="text" placeholder="${placeholder}" ${acAttrs} onkeydown="handleTagKey(event, '${type}')" />`;
+
+  if (type === "include") renderRelatedSkillChips();
+}
+
+function addSkillTag(val) {
+  const clean = String(val || "").trim();
+  if (!clean) return;
+  if (!includeTags.some(t => t.toLowerCase() === clean.toLowerCase())) {
+    includeTags.push(clean);
+  }
+  renderTagBox("include");
+  hideSkillSuggestions();
+  scheduleAutoSave(true);
+}
+
+function showSkillSuggestions(query) {
+  const menu = document.getElementById("includeSuggest");
+  if (!menu) return;
+  const q = (query || "").trim().toLowerCase();
+  if (!q) { menu.classList.remove("open"); return; }
+  const existing = new Set(includeTags.map(t => t.toLowerCase()));
+  const hits = SKILL_SUGGESTIONS.filter(s => s.toLowerCase().includes(q) && !existing.has(s.toLowerCase())).slice(0, 8);
+  if (!hits.length) { menu.classList.remove("open"); return; }
+  menu.innerHTML = hits.map(s =>
+    `<div class="ac-item" onmousedown="event.preventDefault(); addSkillTag('${escHtml(s)}');"><span>${escHtml(s)}</span><span class="ac-sub">+ Add</span></div>`
+  ).join("");
+  menu.classList.add("open");
+}
+
+function hideSkillSuggestions() {
+  const menu = document.getElementById("includeSuggest");
+  if (menu) menu.classList.remove("open");
+}
+
+function renderRelatedSkillChips() {
+  const bar = document.getElementById("relatedSkillsBar");
+  if (!bar) return;
+  const existing = new Set(includeTags.map(t => t.toLowerCase()));
+  const deg = (document.getElementById("degree")?.value || "").toLowerCase();
+  const joined = `${includeTags.join(" ").toLowerCase()} ${deg}`;
+  let picks = [];
+  for (const [key, list] of Object.entries(RELATED_SKILL_MAP)) {
+    if (joined.includes(key)) {
+      picks.push(...list);
+    }
+  }
+  if (!picks.length) {
+    const secKey = document.getElementById("sector")?.value || "";
+    picks = ((BOOT?.presets?.sectors || {})[secKey]?.default_keywords || []).slice(0, 6);
+  }
+  const unique = Array.from(new Set(picks)).filter(s => !existing.has(s.toLowerCase())).slice(0, 6);
+  if (!unique.length) { bar.innerHTML = ""; return; }
+  bar.innerHTML = `<span style="font-size:11.5px;color:var(--muted);">Suggested:</span>` + unique.map(s =>
+    `<button type="button" class="suggest-chip" onclick="addSkillTag('${escHtml(s)}')">+ ${escHtml(s)}</button>`
+  ).join("");
+}
+
+function showCitySuggestions(query) {
+  const menu = document.getElementById("locSuggest");
+  if (!menu) return;
+  const q = (query || "").trim().toLowerCase();
+  const hits = CITY_SUGGESTIONS.filter(c =>
+    (!q || c.name.toLowerCase().includes(q) || c.sub.toLowerCase().includes(q)) && !selectedLocs.has(c.name)
+  ).slice(0, 8);
+  if (!hits.length) { menu.classList.remove("open"); return; }
+  menu.innerHTML = hits.map(c =>
+    `<div class="ac-item" onmousedown="event.preventDefault(); pickCitySuggestion('${escHtml(c.name)}');"><span>${escHtml(c.name)}</span><span class="ac-sub">${escHtml(c.sub)}</span></div>`
+  ).join("");
+  menu.classList.add("open");
+}
+
+function hideCitySuggestions() {
+  const menu = document.getElementById("locSuggest");
+  if (menu) menu.classList.remove("open");
+}
+
+function pickCitySuggestion(cityName) {
+  selectedLocs.add(cityName);
+  const inp = document.getElementById("customLocInput");
+  if (inp) inp.value = "";
+  hideCitySuggestions();
+  renderLocations();
+  scheduleAutoSave(true);
 }
 
 function handleTagKey(e, type) {
@@ -973,11 +1188,25 @@ function toggleDay(d) {
 
 function onSectorChange() {
   const key = document.getElementById("sector").value;
-  const sec = (BOOT?.presets?.sectors || {})[key];
+  const allSectors = BOOT?.presets?.sectors || {};
+  const sec = allSectors[key];
   if (!sec) return;
-  const atsN = (sec.ats_sources || []).length;
-  const brN = (sec.browser_targets || []).length;
-  document.getElementById("sectorInfo").textContent = `Checks ${atsN} company job boards directly + ${brN} company career websites.`;
+  let atsN = (sec.ats_sources || []).length;
+  let brN = (sec.browser_targets || []).length;
+  if (atsN === 0) {
+    const seenAts = new Set();
+    const seenBr = new Set();
+    Object.values(allSectors).forEach(s => {
+      (s.ats_sources || []).forEach(a => seenAts.add(`${a.type}:${a.company}`));
+      (s.browser_targets || []).forEach(b => seenBr.add(b.company));
+    });
+    atsN = seenAts.size;
+    brN = seenBr.size;
+    document.getElementById("sectorInfo").textContent = `Automatically searches all ${atsN} built-in company job boards + ${brN} career sites (plus any companies you add below).`;
+  } else {
+    document.getElementById("sectorInfo").textContent = `Checks ${atsN} company job boards directly + ${brN} company career websites.`;
+  }
+  renderRelatedSkillChips();
 }
 
 function applyStarter(kind) {
@@ -1042,16 +1271,24 @@ function applyStarter(kind) {
 }
 
 function collectPayload() {
-  // Flush any typed but un-entered tag text
+  // Flush any typed but un-entered tag or location text
   const incIn = document.getElementById("includeInput");
   if (incIn && incIn.value.trim()) {
-    includeTags.push(incIn.value.trim());
+    const val = incIn.value.trim();
+    if (!includeTags.some(t => t.toLowerCase() === val.toLowerCase())) includeTags.push(val);
     renderTagBox("include");
   }
   const excIn = document.getElementById("excludeInput");
   if (excIn && excIn.value.trim()) {
-    excludeTags.push(excIn.value.trim());
+    const val = excIn.value.trim();
+    if (!excludeTags.some(t => t.toLowerCase() === val.toLowerCase())) excludeTags.push(val);
     renderTagBox("exclude");
+  }
+  const locIn = document.getElementById("customLocInput");
+  if (locIn && locIn.value.trim()) {
+    selectedLocs.add(locIn.value.trim());
+    locIn.value = "";
+    renderLocations();
   }
   return {
     profile: {
