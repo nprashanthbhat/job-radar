@@ -373,9 +373,12 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 12px;
+    flex-wrap: nowrap;
   }
+  .job-head > div { flex: 1; min-width: 0; }
+  .job-head .btn { flex-shrink: 0; white-space: nowrap; }
+  @media (max-width: 600px) { .job-head { flex-wrap: wrap; } }
   .job-company { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
   .lead-row .job-company { color: var(--warn); }
   .job-title { font-size: 15px; font-weight: 700; margin: 2px 0; }
@@ -1391,12 +1394,25 @@ function formatSeconds(sec) {
 
 async function runFastScan() {
   const btn = document.getElementById("btnRunScan");
+  const exportBtn = document.getElementById("btnExportPdf");
   const prog = document.getElementById("scanProgress");
   const bar = document.getElementById("progBarFill");
   const compEl = document.getElementById("progCompany");
   const metaEl = document.getElementById("progMeta");
   const subEl = document.getElementById("progSub").firstElementChild;
   const elapsedEl = document.getElementById("progElapsed");
+
+  // Clear previous search results & numbers and disable Save as PDF while searching
+  lastScanData = null;
+  exportBtn.disabled = true;
+  document.getElementById("kpiAts").textContent = "0";
+  document.getElementById("kpiLeads").textContent = "0";
+  document.getElementById("kpiZero").textContent = "0";
+  document.getElementById("kpiBrowser").textContent = "0";
+  document.getElementById("resultFilter").value = "";
+  document.getElementById("scanResultsContainer").innerHTML =
+    `<p style="color:var(--muted); font-size:13px;">Searching live company job boards...</p>`;
+  document.getElementById("pdfResultBox").style.display = "none";
 
   btn.disabled = true;
   btn.textContent = "Searching...";
@@ -1406,7 +1422,6 @@ async function runFastScan() {
   metaEl.textContent = "0% | Starting...";
   subEl.textContent = "Checking live company job boards...";
   elapsedEl.textContent = "Elapsed: 0s";
-  document.getElementById("pdfResultBox").style.display = "none";
 
   const startedAt = Date.now();
   let pollTimer = setInterval(async () => {

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import html
+import http.cookiejar
 import json
 import re
 import shutil
@@ -86,9 +87,9 @@ CITY_ALIASES: Dict[str, List[str]] = {
 }
 
 SENIOR_TITLE_RE = re.compile(
-    r"\b(senior|sr\.?|staff|principal|lead|manager|mgr|director|head of|vp|vice president|"
+    r"\b(senior|sr\.?|staff|principal|lead|leader|manager|mgr|director|head of|vp|vice president|"
     r"architect|chief|iii|iv|v|distinguished|fellow|scientist iii|scientist ii|specialist iii|"
-    r"developer iii|engineer iii|team lead|group lead|supervisor|superintendent|partner)\b",
+    r"developer iii|engineer iii|team lead|team leader|group lead|supervisor|superintendent|partner)\b",
     re.IGNORECASE,
 )
 
@@ -115,12 +116,16 @@ FRESHER_POSITIVE_RE = re.compile(
 
 ADVANCED_ONLY_DEGREE_RE = re.compile(
     r"\b(ph\.?d\.?\s*(required|only|mandatory|degree in)|m\.?d\.?\s*/?\s*mbbs|mbbs\s+required|"
-    r"master'?s\s+degree\s+(required|mandatory|in\s+\w+\s+with)|m\.?sc\.?\s*/\s*m\.?pharm\s+(only|required))\b",
+    r"master'?s\s+degree\s+(required|mandatory|in\s+\w+\s+with)|m\.?sc\.?\s*/\s*m\.?pharm\s+(only|required)|"
+    r"post\s*graduate\s*\(|education\s*requirement\s*:?\s*post\s*graduate)\b",
     re.IGNORECASE,
 )
 
+BSC_ONLY_RE = re.compile(r"\bb\.?sc\.?\b", re.IGNORECASE)
+BTECH_OR_ENG_RE = re.compile(r"\b(b\.?tech|b\.?e\.?\b|engineering|bachelor'?s|graduate\s+or\s+post\s*graduate|degree/diploma)\b", re.IGNORECASE)
+
 BACHELOR_ACCEPTED_RE = re.compile(
-    r"\b(b\.?tech|b\.?e\.?\b|bachelor'?s|graduate\s+or\s+post\s*graduate|undergraduate|degree/diploma|b\.?sc)\b",
+    r"\b(b\.?tech|b\.?e\.?\b|bachelor'?s|graduate\s+or\s+post\s*graduate|undergraduate|degree/diploma)\b",
     re.IGNORECASE,
 )
 
@@ -404,7 +409,9 @@ def extract_eligibility_snippet(desc: str) -> str:
     sentences = re.split(r"(?<=[.!?])\s+|\s*\|\s*", desc)
     picked = []
     for s in sentences:
-        if re.search(r"\b(b\.?tech|b\.?e\.?|bachelor|master|m\.?sc|m\.?tech|degree|qualification|experience|fresher|years?|yrs?|diploma)\b", s, re.I):
+        if re.search(r"\b(wages|compensation|equal opportunity|harassment|eeo|cookies|privacy policy)\b", s, re.I):
+            continue
+        if re.search(r"\b(b\.?tech|b\.?e\.?\b|bachelor|master|m\.?sc|m\.?tech|b\.?sc|degree|qualification|experience|fresher|years?|yrs?|diploma)\b", s, re.I):
             s_clean = s.strip()
             if 15 <= len(s_clean) <= 220:
                 picked.append(s_clean)
@@ -472,8 +479,11 @@ def evaluate_match(
 
     # 4. Degree compatibility check (for Bachelor's/B.Tech users)
     wants_bachelor = any(w in degree_pref for w in ("b.tech", "btech", "b.e", "bachelor", "b.sc", "b.pharm"))
+    wants_btech = any(w in degree_pref for w in ("b.tech", "btech", "b.e", "engineering"))
     if wants_bachelor and ADVANCED_ONLY_DEGREE_RE.search(core_desc) and not BACHELOR_ACCEPTED_RE.search(core_desc):
-        return False, "", 0, "", "", "Requires Master's/PhD/MD only"
+        return False, "", 0, "", "", "Requires Post Graduate/Master's/PhD only"
+    if wants_btech and BSC_ONLY_RE.search(core_desc) and not BTECH_OR_ENG_RE.search(core_desc):
+        caveats.append("Lists B.Sc. qualification - confirm B.Tech/B.E. eligibility")
 
     # 5. Keyword relevance (separate title match vs core body match; guard generic industry words!)
     def kw_variants(k: str) -> List[str]:
@@ -648,40 +658,88 @@ def scan_workday(source: Dict[str, Any], profile: Dict[str, Any], today: dt.date
 def scan_phenom(source: Dict[str, Any], profile: Dict[str, Any], today: dt.date) -> Tuple[List[Dict[str, Any]], List[str], Optional[str]]:
     """
     Query Phenom People career sites (Thermo Fisher, Danaher, Merck, Roche, etc.)
-    using newest-first SSR search pages + JSON-LD detail verification.
+    using session cookie + CSRF token against POST /widgets sorted by postedDate
+    descending with exact country facet filtering, then verify candidates via JSON-LD.
     """
     base = source["base_url"].rstrip("/")
     search_path = source.get("search_path", "/global/en/search-results")
     company = source["company"]
     max_days = int(profile.get("max_age_days", 30))
     locations = profile.get("locations", [])
-    hint = get_country_hint(locations) or (locations[0] if locations else "")
-    max_pages = int(source.get("max_pages", 4))  # 40 newest jobs
+    country_hint = get_country_hint(locations)
+    max_pages = int(source.get("max_pages", 2))  # 2 x 50 = 100 newest jobs
 
     found: List[Dict[str, Any]] = []
     screened: List[str] = []
     seen_ids = set()
 
-    for page_idx in range(max_pages):
-        offset = page_idx * 10
-        qs = urllib.parse.urlencode({"keywords": hint, "sortBy": "Most recent", "from": offset, "s": 1})
-        url = f"{base}{search_path}?{qs}"
-        st, _, body = http_request(url, timeout=18)
-        if st != 200:
-            if page_idx == 0:
-                return found, screened, f"HTTP {st} from Phenom search"
-            break
-        m = re.search(r"phApp\.ddo\s*=\s*(\{.*?\});", body, re.DOTALL)
-        if not m:
-            if page_idx == 0:
-                return found, screened, "Phenom JSON payload not found"
-            break
-        try:
-            ddo = json.loads(m.group(1))
-        except Exception as e:
-            return found, screened, f"Phenom JSON parse error: {e}"
+    cj = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(cj),
+        urllib.request.HTTPSHandler(context=make_ssl_context()),
+    )
+    try:
+        init_req = urllib.request.Request(f"{base}{search_path}", headers={"User-Agent": USER_AGENT})
+        init_html = opener.open(init_req, timeout=18).read().decode("utf-8", errors="replace")
+    except Exception as e:
+        return found, screened, f"Phenom session init failed: {e}"
 
-        jobs = ((ddo.get("eagerLoadRefineSearch") or {}).get("data") or {}).get("jobs") or []
+    csrf_m = re.search(r'csrfToken["\']?\s*[:=]\s*["\']([^"\']+)["\']', init_html)
+    csrf_token = csrf_m.group(1) if csrf_m else ""
+
+    for page_idx in range(max_pages):
+        offset = page_idx * 50
+        selected_fields: Dict[str, List[str]] = {}
+        if country_hint:
+            selected_fields["country"] = [country_hint]
+
+        payload = {
+            "lang": "en_global",
+            "deviceType": "desktop",
+            "country": "global",
+            "pageName": "search-results",
+            "ddoKey": "refineSearch",
+            "sortBy": "Most recent",
+            "subsearch": "",
+            "from": offset,
+            "jobs": True,
+            "counts": False,
+            "all_fields": ["country", "category"],
+            "size": 50,
+            "clearAll": False,
+            "jdsource": "facets",
+            "isSliderEnable": False,
+            "pageId": "page11",
+            "siteType": "external",
+            "keywords": "",
+            "global": True,
+            "selected_fields": selected_fields,
+            "sort": {"order": "desc", "field": "postedDate"},
+        }
+        hdrs = {
+            "User-Agent": USER_AGENT,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Referer": f"{base}{search_path}",
+        }
+        if csrf_token:
+            hdrs["x-csrf-token"] = csrf_token
+
+        try:
+            w_req = urllib.request.Request(
+                f"{base}/widgets",
+                data=json.dumps(payload).encode("utf-8"),
+                headers=hdrs,
+                method="POST",
+            )
+            w_raw = opener.open(w_req, timeout=18).read().decode("utf-8", errors="replace")
+            w_data = json.loads(w_raw)
+        except Exception as e:
+            if page_idx == 0:
+                return found, screened, f"Phenom widgets query failed: {e}"
+            break
+
+        jobs = ((w_data.get("refineSearch") or {}).get("data") or {}).get("jobs") or []
         if not jobs:
             break
 
@@ -708,10 +766,21 @@ def scan_phenom(source: Dict[str, Any], profile: Dict[str, Any], today: dt.date)
             if (profile.get("experience_level") or "fresher").lower() in ("fresher", "0-1") and SENIOR_TITLE_RE.search(title):
                 continue
 
-            # Build direct detail URL and verify full JD via JSON-LD
             slug = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-")
             detail_url = f"{base}/global/en/job/{urllib.parse.quote(req_id)}/{urllib.parse.quote(slug)}"
-            desc_plain = strip_html(str(j.get("descriptionTeaser") or ""))
+            teaser = strip_html(str(j.get("descriptionTeaser") or ""))
+            cat_text = str(j.get("category") or "")
+            # Fast pre-filter before making a per-job HTTP call (keeps scans fast!)
+            inc_kw = [k.strip().lower() for k in (profile.get("include_keywords") or []) if k.strip()]
+            pre_blob = f"{title} {teaser} {cat_text}".lower()
+            if inc_kw:
+                pre_hit = any(k in pre_blob for k in inc_kw) or bool(
+                    re.search(r"\b(fresher|trainee|graduate|instructor|scientist|biotech|microbiolog|biolog|safety reporting|analyst|research associate|engineer i\b|scientist i\b)\b", title.lower())
+                )
+                if not pre_hit:
+                    continue
+
+            desc_plain = teaser
             verified_date = d_obj.isoformat() if d_obj else posted_raw[:10]
             opco = str(j.get("company") or j.get("brand") or "").strip()
             disp_company = f"{opco} ({company})" if opco and opco.lower() != company.lower() else company
@@ -805,7 +874,15 @@ def scan_rellife(source: Dict[str, Any], profile: Dict[str, Any], today: dt.date
         d_st, _, d_body = http_request(detail_url, timeout=15)
         desc_plain = f"{dept}. "
         if d_st == 200:
-            desc_plain += strip_html(d_body)
+            # Slice past page navbar/JS warning directly to the job details block
+            start_idx = d_body.find("Posted Date")
+            if start_idx == -1:
+                start_idx = d_body.find("Job Description")
+            body_slice = d_body[start_idx:] if start_idx != -1 else d_body
+            end_idx = body_slice.find("Copyright")
+            if end_idx != -1:
+                body_slice = body_slice[:end_idx]
+            desc_plain += strip_html(body_slice)
 
         ok, tier, score, reason, caveat, rej = evaluate_match(title, desc_plain, profile, age_days, date_verified=bool(d_obj))
         if not ok:

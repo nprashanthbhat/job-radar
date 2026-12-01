@@ -28,15 +28,13 @@ Read `~/.job-radar/profile.json`.
 
 ## Step 2: Run Fast Public ATS Scanner (Python)
 
-Run `ats_scanner.py` to rapidly query public JSON ATS APIs (Workday, SmartRecruiters, Greenhouse, Lever) and WordPress/RSS feeds:
+Run `ats_scanner.py` to rapidly query public JSON ATS APIs (Workday, Phenom, SuccessFactors, SmartRecruiters, Greenhouse, Lever) and WordPress/RSS feeds:
 
 ```bash
-python3 "<job_radar_root>/scripts/ats_scanner.py" \
-  --profile "<home>/.job-radar/profile.json" \
-  --out "<home>/.job-radar/tmp/ats_raw.json"
+python3 <job_radar_root>/scripts/ats_scanner.py --profile <home>/.job-radar/profile.json --out <home>/.job-radar/tmp/ats_raw.json
 ```
 
-*(On macOS, prepend `export PATH="/usr/local/bin:$PATH";` if needed. On Windows, use `python`.)*
+*(Important for unattended scheduled runs: invoke the exact unquoted command prefix matching `access_grants` - e.g. `python C:/Users/.../scripts/ats_scanner.py ...` on Windows or `python3 /Users/.../scripts/ats_scanner.py ...` on macOS/Linux without extra shell wrappers unless required.)*
 
 - **Graceful fallback if terminal network is blocked:** In unattended/sandboxed runs where `ats_scanner.py` cannot reach external networks, do **not** abort the whole scan! Read `<job_radar_root>/templates/industry_presets.json` for the user's sector and proceed directly to **Step 3** using the `browser` subagent (or web search) on the pre-approved target portal domains.
 
@@ -146,4 +144,11 @@ python3 "<job_radar_root>/scripts/dedup.py" \
 3. Respond concisely with:
    - Clickable path to the saved PDF (or fallback HTML if no Chrome/Edge/Chromium is installed)
    - Counts of **Total Verified Open Roles** (`Direct` + `Conditional`) and **NEW Since Last Run**
-   - Any **Urgent Deadlines** and a quick summary table of the top new matches.
+   - Any **Urgent Deadlines** (closing within 3 days)
+   - A clean markdown summary table that **MUST include a clickable Apply Link column** for every single opening:
+     ```markdown
+     | # | Company | Role | Location | Posted | Apply |
+     |---|---|---|---|---|---|
+     | 1 | Company Name | Job Title | City | 01 Dec 2026 | [Apply](https://...) |
+     ```
+     *(For email-based HR openings, include the clickable `mailto:` link + visible email address and any required subject line.)*

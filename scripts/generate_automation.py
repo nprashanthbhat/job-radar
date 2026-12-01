@@ -194,10 +194,13 @@ def main() -> int:
     display_name = f"Job Radar ({cadence.title()}) - {prof_name}"
 
     domains = collect_target_domains(profile, presets)
+    out_dir_posix = to_posix(out_dir)
     access_grants: List[str] = [
         f"read_file({home_jr})",
         f"write_file({home_jr})",
         f"read_file({plugin_root})",
+        f"read_file({out_dir_posix})",
+        f"write_file({out_dir_posix})",
         f"command({py_cmd} {plugin_root}/scripts/ats_scanner.py)",
         f"command({py_cmd} {plugin_root}/scripts/dedup.py)",
         f"command({py_cmd} {plugin_root}/scripts/render_pdf.py)",
@@ -209,9 +212,11 @@ def main() -> int:
 
     prompt = (
         f"Run a Job Radar scan by reading {plugin_root}/skills/job-radar-scan/SKILL.md and executing its "
-        f"verified scan workflow using {home_jr}/profile.json. Deduplicate via {home_jr}/seen_jobs.db, "
-        f"generate a dated PDF in {to_posix(out_dir)}, and record the run via "
-        f"{py_cmd} {plugin_root}/scripts/state_manager.py --record-run."
+        f"verified scan workflow using {home_jr}/profile.json. Invoke the Python scripts using the exact "
+        f"unquoted commands ({py_cmd} {plugin_root}/scripts/ats_scanner.py, dedup.py, render_pdf.py, state_manager.py) "
+        f"so they match pre-approved permissions. Deduplicate via {home_jr}/seen_jobs.db, generate a dated PDF in "
+        f"{out_dir_posix}, record the run via {py_cmd} {plugin_root}/scripts/state_manager.py --record-run, "
+        f"and include a clickable Apply Link column in your final chat summary table."
     )
 
     sidecar = {

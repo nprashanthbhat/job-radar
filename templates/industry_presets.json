@@ -22,19 +22,19 @@
           "company": "Danaher",
           "type": "phenom",
           "base_url": "https://jobs.danaher.com",
-          "max_pages": 4
+          "max_pages": 2
         },
         {
           "company": "Thermo Fisher Scientific",
           "type": "phenom",
           "base_url": "https://jobs.thermofisher.com",
-          "max_pages": 4
+          "max_pages": 2
         },
         {
           "company": "Merck KGaA",
           "type": "phenom",
           "base_url": "https://careers.merckgroup.com",
-          "max_pages": 3
+          "max_pages": 2
         },
         {
           "company": "Syngene International",
